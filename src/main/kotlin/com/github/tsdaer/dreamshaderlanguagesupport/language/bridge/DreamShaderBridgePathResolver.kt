@@ -2,6 +2,8 @@ package com.github.tsdaer.dreamshaderlanguagesupport.language.bridge
 
 import com.github.tsdaer.dreamshaderlanguagesupport.language.settings.DreamShaderProjectSettings
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.util.Key
+import com.intellij.openapi.vfs.VirtualFileManager
 import com.intellij.openapi.vfs.VirtualFile
 import java.io.File
 
@@ -19,7 +21,8 @@ import java.io.File
  * 6. 活动文件父目录
  */
 internal object DreamShaderBridgePathResolver {
-    private const val BRIDGE_RELATIVE_PATH = "Saved/DreamShader/Bridge"
+    fun layout(project: Project, activeFile: VirtualFile?): DreamShaderBridgeLayout? =
+        resolveProjectRoot(project, activeFile)?.let(::DreamShaderBridgeLayout)
 
     fun resolveSourceDirectory(project: Project, activeFile: VirtualFile?): String {
         val settings = project.getService(DreamShaderProjectSettings::class.java)?.state
@@ -29,12 +32,12 @@ internal object DreamShaderBridgePathResolver {
         }
         if (activeFile != null) {
             val path = normalizePath(activeFile.path)
-            for (pattern in listOf("DShader", "Shaders", "Source")) {
+            for (pattern in listOf(DreamShaderLayout.SOURCE, DreamShaderLayout.LEGACY_SOURCE, "Shaders", "Source")) {
                 val idx = path.indexOf("/$pattern/")
                 if (idx > 0) return pattern
             }
         }
-        return "DShader"
+        return DreamShaderLayout.SOURCE
     }
 
     fun resolveProjectRoot(project: Project, activeFile: VirtualFile?): String? {
@@ -54,15 +57,27 @@ internal object DreamShaderBridgePathResolver {
         return resolveProjectRootWithoutConfigured(project, activeFile)
     }
 
+    private data class RootCache(val base: String?, val stamp: Long, val root: String?)
+    private val rootKey = Key.create<RootCache>("dreamshader.uproject.root")
+
+    private fun projectUprojectRoot(project: Project, base: String?): String? {
+        val stamp = VirtualFileManager.VFS_STRUCTURE_MODIFICATIONS.modificationCount
+        project.getUserData(rootKey)?.let { if (it.base == base && it.stamp == stamp) return it.root }
+        val root = findUprojectRoot(base)
+        project.putUserData(rootKey, RootCache(base, stamp, root))
+        return root
+    }
+
     private fun resolveProjectRootWithoutConfigured(project: Project, activeFile: VirtualFile?): String? {
 
         val projectBase = project.basePath?.takeIf { it.isNotBlank() }
         val activePath = activeFile?.path?.takeIf { it.isNotBlank() }
 
-        // 优先以 `.uproject` 作为 UE 项目根锚点：Bridge 目录就在 `.uproject` 同级的
-        // `Saved/DreamShader/Bridge` 下，比 `/DShader/` 路径标记更可靠。
-        findUprojectRoot(activePath)?.let { return it }
-        findUprojectRoot(projectBase)?.let { return it }
+        val baseRoot = projectUprojectRoot(project, projectBase)
+        if (activePath != null && (baseRoot == null || !activePath.startsWith("$baseRoot/"))) {
+            findUprojectRoot(activePath)?.let { return it }
+        }
+        if (baseRoot != null) return baseRoot
 
         if (projectBase != null && activePath != null) {
             val normalizedBase = normalizePath(projectBase)
@@ -112,20 +127,11 @@ internal object DreamShaderBridgePathResolver {
         return null
     }
 
-    fun resolveBridgeDirectory(project: Project, activeFile: VirtualFile?): String? {
-        val root = resolveProjectRoot(project, activeFile) ?: return null
-        return normalizePath(File(root, BRIDGE_RELATIVE_PATH).path)
-    }
+    fun resolveBridgeDirectory(project: Project, activeFile: VirtualFile?): String? =
+        layout(project, activeFile)?.directory
 
-    fun resolvePreviewFilePath(project: Project, activeFile: VirtualFile?): String? {
-        val bridge = resolveBridgeDirectory(project, activeFile) ?: return null
-        return normalizePath(File(bridge, "preview.json").path)
-    }
-
-    fun resolvePreviewDirectory(project: Project, activeFile: VirtualFile?): String? {
-        val bridge = resolveBridgeDirectory(project, activeFile) ?: return null
-        return normalizePath(File(bridge, "Preview").path)
-    }
+    fun resolvePreviewDirectory(project: Project, activeFile: VirtualFile?): String? =
+        layout(project, activeFile)?.preview
 
     fun resolveRequestDirectory(project: Project, activeFile: VirtualFile?): String? {
         val bridge = resolveBridgeDirectory(project, activeFile) ?: return null

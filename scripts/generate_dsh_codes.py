@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the bundled DSH diagnostic-code catalog from the upstream docs.
 
-Reads the machine-readable code table in ``Docs/diagnostics/README.md`` of an
+Reads complete messages from ``Docs/diagnostics/codes.json`` (2.3+) of an
 upstream DreamShader checkout and writes
 ``src/main/resources/messages/dreamshader-dsh-codes.json``.
 
@@ -23,9 +23,6 @@ import re
 import sys
 from pathlib import Path
 
-CODE_ROW = re.compile(
-    r"^\| \[(DSH\d{4})\]\((?P<doc>DSH\dxxx\.md)#(?P<anchor>dsh\d{4})\)\s*\| (?P<severity>\S+) \| (?P<message>.*?) \|$"
-)
 SCHEMA = "DreamShader.DshCodes"
 SCHEMA_VERSION = 1
 
@@ -34,26 +31,26 @@ OUTPUT = REPO_ROOT / "src/main/resources/messages/dreamshader-dsh-codes.json"
 ZH_OVERRIDES = REPO_ROOT / "scripts/dsh-codes-zh.json"
 
 
-def parse_readme(readme: Path) -> list[dict]:
+def parse_catalog(path: Path) -> list[dict]:
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
+    if data.get("schema") != 1 or data.get("plugin") != "DreamShader":
+        raise SystemExit("unsupported diagnostic catalog")
     codes: list[dict] = []
     seen: set[str] = set()
-    for line in readme.read_text(encoding="utf-8").splitlines():
-        match = CODE_ROW.match(line)
-        if not match:
-            continue
-        code = match.group(1)
-        if code in seen:
-            raise SystemExit(f"duplicate code row in upstream table: {code}")
+    for entry in data["codes"]:
+        code = entry["code"]
+        if not re.fullmatch(r"DSH\d{4}", code) or code in seen:
+            raise SystemExit(f"invalid or duplicate code: {code}")
         seen.add(code)
-        codes.append(
-            {
-                "code": code,
-                "severity": match.group("severity"),
-                "message": match.group("message").strip(),
-                "docAnchor": f"{match.group('doc')}#{match.group('anchor')}",
-            }
-        )
-    return codes
+        if entry["severity"] not in {"error", "warning", "info"} or not entry["title"].strip():
+            raise SystemExit(f"invalid diagnostic: {code}")
+        codes.append({
+            "code": code,
+            "severity": entry["severity"],
+            "message": entry["title"].strip(),
+            "docAnchor": f"{code[:4]}xxx.md#{code.lower()}",
+        })
+    return sorted(codes, key=lambda entry: entry["code"])
 
 
 def main() -> int:
@@ -66,17 +63,16 @@ def main() -> int:
     parser.add_argument(
         "--source",
         default="",
-        help="provenance string stored in the output, e.g. 'DreamShader 2.0.2 @b3bbf48'; "
+        help="provenance string stored in the output, e.g. 'DreamShader 2.3.0 @9456c0d'; "
         "omitted from the JSON when empty",
     )
     args = parser.parse_args()
 
-    readme = Path(args.upstream) / "Docs" / "diagnostics" / "README.md"
-    if not readme.is_file():
-        print(f"upstream diagnostics README not found: {readme}", file=sys.stderr)
+    catalog = Path(args.upstream) / "Docs" / "diagnostics" / "codes.json"
+    if not catalog.is_file():
+        print(f"upstream diagnostic catalog not found: {catalog}", file=sys.stderr)
         return 1
-
-    codes = parse_readme(readme)
+    codes = parse_catalog(catalog)
     if not codes:
         print("no code rows parsed -- table format changed?", file=sys.stderr)
         return 1

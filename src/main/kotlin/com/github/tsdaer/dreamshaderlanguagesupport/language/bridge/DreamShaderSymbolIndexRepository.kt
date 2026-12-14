@@ -133,8 +133,8 @@ internal data class DreamShaderSymbolIndexSnapshot(
 /**
  * 符号索引仓库（项目级服务，只读）。
  *
- * 解析 `<projectRoot>/Saved/DreamShader/Index/<root>/<source>.index.json`（`<root>` 为
- * `Project` 或插件名）。按 (路径, mtime, size) 缓存，工件被引擎重写后自动重新解析；
+ * 2.3 从 shader.db 按根名和相对路径读取，按 index_revision 缓存。
+ * 旧版读取 Saved/DreamShader/Index 中的 JSON 文件，按路径、修改时间和大小缓存。
  * 不存在或 schema 不符时返回空快照，绝不落诊断（权威在引擎侧）。
  */
 @Service(Service.Level.PROJECT)
@@ -148,8 +148,41 @@ class DreamShaderSymbolIndexRepository(private val project: Project) {
 
     /** 解析 [sourceFile] 的符号索引；无 Bridge 数据时返回 `data == null` 的快照。 */
     internal fun indexForSource(sourceFile: VirtualFile?): DreamShaderSymbolIndexSnapshot {
+        val layout = DreamShaderBridgePathResolver.layout(project, sourceFile)
+        val database = layout?.database
+        if (sourceFile != null && database != null) {
+            val store = project.getService(DreamShaderBridgeStore::class.java)
+            val (root, relative) = indexKey(layout.root, sourceFile)
+            val key = "$database|$root|$relative"
+            val stamp = store.revisions(database)?.index
+            if (stamp != null) cache[key]?.takeIf { it.stamp == stamp }?.let { return it.snapshot }
+            val raw = store.sourceIndex(database, root, relative)
+            val snapshot = DreamShaderSymbolIndexSnapshot(raw?.let(::parseIndex), database)
+            if (stamp != null) cache[key] = CacheEntry(key, stamp, snapshot)
+            return snapshot
+        }
         val path = symbolIndexPath(sourceFile) ?: return DreamShaderSymbolIndexSnapshot(null, null)
         return indexForPath(path)
+    }
+
+    private fun parseIndex(raw: String) = DreamShaderJson.decodeOrNull<DreamShaderSymbolIndexData>(raw)
+        ?.takeIf { it.isSchemaCompatible() }
+
+    private fun indexKey(base: String, source: VirtualFile): Pair<String, String> {
+        val directory = DreamShaderLayout.source(project, base)
+        relativePathUnderRoot(source.path, "$base/$directory")?.let { return "Project" to it }
+        if (relativePathUnderRoot(source.path, "$base/Plugins") != null) {
+            var parent = source.parent
+            while (parent != null && relativePathUnderRoot(parent.path, "$base/Plugins") != null) {
+                val pluginSource = DreamShaderLayout.pluginSource(parent)
+                if (pluginSource != null) {
+                    val relative = relativePathUnderRoot(source.path, parent.path + "/" + pluginSource)
+                    if (relative != null) return parent.name to relative
+                }
+                parent = parent.parent
+            }
+        }
+        return "External" to source.name
     }
 
     /** 按磁盘路径读取索引，带 (路径, mtime, size) 缓存。 */
@@ -165,8 +198,7 @@ class DreamShaderSymbolIndexRepository(private val project: Project) {
         }
         val raw = runCatching { file.readText(StandardCharsets.UTF_8) }.getOrNull()
             ?: return DreamShaderSymbolIndexSnapshot(null, indexPath)
-        val data = DreamShaderJson.decodeOrNull<DreamShaderSymbolIndexData>(raw)
-            ?.takeIf { it.isSchemaCompatible() }
+        val data = parseIndex(raw)
         val snapshot = DreamShaderSymbolIndexSnapshot(data, indexPath)
         cache[indexPath] = CacheEntry(indexPath, stamp, snapshot)
         return snapshot

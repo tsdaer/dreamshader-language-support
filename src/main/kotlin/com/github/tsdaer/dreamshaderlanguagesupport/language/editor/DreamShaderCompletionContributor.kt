@@ -1655,13 +1655,13 @@ internal fun normalizeProjectRelativeImportCandidates(projectRelativePath: Strin
     val normalized = projectRelativePath.replace('\\', '/').trimStart('/')
     if (normalized.isBlank()) return emptyList()
 
-    val packagePrefix = "DShader/Packages/"
+    val dshaderPrefix = if (normalized.startsWith("DreamSource/Shader/")) "DreamSource/Shader/" else "DShader/"
+    val packagePrefix = dshaderPrefix + "Packages/"
     if (normalized.startsWith(packagePrefix)) {
         val packageImportPath = normalized.removePrefix(packagePrefix).trimStart('/')
         return if (packageImportPath.isNotBlank()) listOf(packageImportPath) else emptyList()
     }
 
-    val dshaderPrefix = "DShader/"
     if (normalized.startsWith(dshaderPrefix)) {
         val fromDShaderRoot = normalized.removePrefix(dshaderPrefix).trimStart('/')
         return listOfNotNull(

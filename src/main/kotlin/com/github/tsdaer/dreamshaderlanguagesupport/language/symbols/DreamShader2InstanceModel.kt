@@ -15,7 +15,6 @@ import com.intellij.psi.util.CachedValueProvider
 import com.intellij.psi.util.CachedValuesManager
 import com.intellij.psi.util.PsiModificationTracker
 import com.intellij.openapi.vfs.VirtualFileManager
-import com.github.tsdaer.dreamshaderlanguagesupport.language.settings.DreamShaderProjectSettings
 
 /** Distinguish a source binding from its external material parameter name. */
 internal object DreamShader2InstanceModel {
@@ -36,7 +35,7 @@ internal object DreamShader2InstanceModel {
     private val configKey = Key.create<String>("dreamshader2.instanceSourceConfig")
 
     private fun invalidateConfiguration(file: DreamShaderPsiFile) {
-        val config = file.project.getService(DreamShaderProjectSettings::class.java).state.sourceDirectory
+        val config = DreamShaderImportResolver.sourceRoot(file)
         if (file.getUserData(configKey) != config) {
             file.putUserData(parentKey, null)
             file.putUserData(namesKey, null)

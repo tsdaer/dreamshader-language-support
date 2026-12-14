@@ -812,7 +812,7 @@ internal object DreamShader2CompletionSuggester {
         val valueContext = pragmaValueContext(linePrefix) ?: return pragmaKeyCompletions(file)
 
         val key = valueContext.lowercase()
-        val bridgeValues = com.github.tsdaer.dreamshaderlanguagesupport.language.bridge.DreamShaderBridgeSettingsRepository(file.project)
+        val bridgeValues = file.project.getService(com.github.tsdaer.dreamshaderlanguagesupport.language.bridge.DreamShaderBridgeSettingsRepository::class.java)
             .mappingsForKey(key)
             .map { it.alias }
             .filter { it.isNotBlank() }
@@ -841,7 +841,7 @@ internal object DreamShader2CompletionSuggester {
 
     private fun pragmaKeyCompletions(file: DreamShaderPsiFile): List<DreamShaderCompletionItem> {
         val keys = linkedSetOf<String>()
-        com.github.tsdaer.dreamshaderlanguagesupport.language.bridge.DreamShaderBridgeSettingsRepository(file.project)
+        file.project.getService(com.github.tsdaer.dreamshaderlanguagesupport.language.bridge.DreamShaderBridgeSettingsRepository::class.java)
             .refresh(file.virtualFile)
             .keys
             .forEach { keys.add(it) }

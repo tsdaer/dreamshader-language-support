@@ -1,5 +1,6 @@
 package com.github.tsdaer.dreamshaderlanguagesupport.language.preview
 
+import com.github.tsdaer.dreamshaderlanguagesupport.language.bridge.DreamShaderBridgeStore
 import com.github.tsdaer.dreamshaderlanguagesupport.language.bridge.DreamShaderBridgePathResolver
 import com.github.tsdaer.dreamshaderlanguagesupport.language.core.DreamShaderJson
 import com.intellij.openapi.project.Project
@@ -24,11 +25,12 @@ internal class DreamShaderPreviewResultReader {
     fun readPreviewResult(project: Project, sourceFile: String): DreamShaderPreviewResultDto? {
         val normalizedSource = sourceFile.replace('\\', '/')
         val activeFile = LocalFileSystem.getInstance().findFileByPath(normalizedSource)
-        val previewPath = DreamShaderBridgePathResolver.resolvePreviewFilePath(project, activeFile)
-            ?: return null
-        val raw = runCatching {
-            Files.readString(Path.of(previewPath), StandardCharsets.UTF_8)
-        }.getOrNull() ?: return null
+        val layout = DreamShaderBridgePathResolver.layout(project, activeFile) ?: return null
+        val raw = if (layout.database != null) {
+            project.getService(DreamShaderBridgeStore::class.java).document(layout.database, "preview")
+        } else {
+            runCatching { Files.readString(Path.of(layout.directory, "preview.json"), StandardCharsets.UTF_8) }.getOrNull()
+        } ?: return null
         val dto = DreamShaderJson.decodeOrNull<DreamShaderPreviewResultDto>(raw) ?: return null
         val resultSource = dto.sourceFile?.replace('\\', '/') ?: return null
         if (!resultSource.equals(normalizedSource, ignoreCase = true)) return null

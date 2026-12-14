@@ -7,6 +7,7 @@ import com.github.tsdaer.dreamshaderlanguagesupport.language.packages.DreamShade
 import com.github.tsdaer.dreamshaderlanguagesupport.language.settings.DreamShaderProjectSettings
 import com.github.tsdaer.dreamshaderlanguagesupport.language.ui.DreamShaderUi
 import com.intellij.openapi.Disposable
+import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.editor.EditorFactory
 import com.intellij.openapi.editor.event.DocumentEvent
 import com.intellij.openapi.editor.event.DocumentListener
@@ -24,7 +25,6 @@ import java.awt.BorderLayout
 import java.awt.Dimension
 import java.awt.FlowLayout
 import java.io.File
-import java.nio.file.Path
 import java.util.*
 import javax.swing.*
 
@@ -39,6 +39,7 @@ internal class DreamShaderMaterialPreviewPanel(
     private val meshCombo = com.intellij.openapi.ui.ComboBox(arrayOf("sphere", "plane", "cube"))
     private val swingImageLabel = JLabel(DreamShaderBundle.message("preview.panel.waiting"), SwingConstants.CENTER)
     private var sourceFile: VirtualFile? = null
+    private var refreshGeneration = 0
     private var lastRequestId: String? = null
     private var wsClient: DreamShaderPreviewWsClient? = null
     private val probeButton = JButton(DreamShaderBundle.message("preview.panel.probe.set"))
@@ -55,7 +56,7 @@ internal class DreamShaderMaterialPreviewPanel(
         subscribeToEditor()
         subscribeToDocumentChanges()
         subscribeToPreviewEvents()
-        setSourceFile(activeDsmFile(), request = false)
+        setSourceFile(activePreviewFile(), request = false)
         refresh()
     }
 
@@ -117,7 +118,7 @@ internal class DreamShaderMaterialPreviewPanel(
         val connection = project.messageBus.connect(this)
         connection.subscribe(FileEditorManagerListener.FILE_EDITOR_MANAGER, object : FileEditorManagerListener {
             override fun selectionChanged(event: FileEditorManagerEvent) {
-                setSourceFile(event.newFile?.takeIf { isDsmFile(it) } ?: activeDsmFile(), request = true)
+                setSourceFile(event.newFile?.takeIf { isPreviewFile(it) } ?: activePreviewFile(), request = true)
             }
         })
     }
@@ -141,13 +142,19 @@ internal class DreamShaderMaterialPreviewPanel(
         })
     }
 
-    fun showCurrentFileAndRequest() {
-        setSourceFile(activeDsmFile(), request = true)
+    fun showCurrentFileAndRequest(file: VirtualFile) {
+        setSourceFile(file, request = false)
+        requestPreview(force = true)
     }
 
     private fun setSourceFile(file: VirtualFile?, request: Boolean) {
-        if (file != null && !isDsmFile(file)) return
+        if (file != null && !isPreviewFile(file)) return
         val changed = sourceFile?.path != file?.path
+        if (changed) {
+            refreshGeneration++
+            lastRequestId = null
+            refreshAlarm.cancelAllRequests()
+        }
         sourceFile = file
         fileLabel.text = file?.name ?: DreamShaderBundle.message("preview.panel.noFile")
         if (file == null) {
@@ -163,7 +170,7 @@ internal class DreamShaderMaterialPreviewPanel(
     }
 
     fun requestPreview(force: Boolean = false) {
-        val file = sourceFile ?: activeDsmFile()?.also { sourceFile = it }
+        val file = sourceFile ?: activePreviewFile()?.also { sourceFile = it }
         if (file == null) {
             statusLabel.text = DreamShaderBundle.message("preview.panel.noDsm")
             renderMessage(DreamShaderBundle.message("preview.panel.noDsm"))
@@ -173,6 +180,7 @@ internal class DreamShaderMaterialPreviewPanel(
             schedulePreviewRequest()
             return
         }
+        refreshGeneration++
         if (isWebSocketTransport) {
             startWebSocketPreview(file)
             return
@@ -215,12 +223,29 @@ internal class DreamShaderMaterialPreviewPanel(
     }
 
     fun refresh() {
-        val file = sourceFile ?: activeDsmFile()?.also { sourceFile = it }
+        val file = sourceFile ?: activePreviewFile()?.also { sourceFile = it }
         if (file == null) {
             renderMessage(DreamShaderBundle.message("preview.panel.noDsm"))
             return
         }
-        val result = resultReader.readPreviewResult(project, file.path)
+        if (isWebSocketTransport) return
+        val generation = ++refreshGeneration
+        val app = ApplicationManager.getApplication()
+        app.executeOnPooledThread {
+            if (project.isDisposed) return@executeOnPooledThread
+            val result = resultReader.readPreviewResult(project, file.path)
+            val image = result?.imagePath?.takeIf { result.status.equals("ready", true) }?.let { path ->
+                runCatching { javax.imageio.ImageIO.read(File(path)) }.getOrNull()
+            }
+            app.invokeLater {
+                if (!project.isDisposed && generation == refreshGeneration && !isWebSocketTransport) {
+                    renderResult(result, image)
+                }
+            }
+        }
+    }
+
+    private fun renderResult(result: DreamShaderPreviewResultDto?, image: java.awt.image.BufferedImage?) {
         if (result == null) {
             if (lastRequestId == null) {
                 renderMessage(DreamShaderBundle.message("preview.panel.waiting"))
@@ -236,7 +261,14 @@ internal class DreamShaderMaterialPreviewPanel(
         if (status.equals("ready", ignoreCase = true)) {
             val imagePath = result.imagePath?.takeIf { it.isNotBlank() }
             if (imagePath != null) {
-                renderImage(Path.of(imagePath.replace('\\', '/')))
+                if (image == null) renderMessage(DreamShaderBundle.message("preview.panel.imageMissing", imagePath))
+                else {
+                    swingImageLabel.text = null
+                    swingImageLabel.icon = ImageIcon(image)
+                    swingImageLabel.preferredSize = Dimension(512, 512)
+                    swingImageLabel.revalidate()
+                    swingImageLabel.repaint()
+                }
             }
         } else if (status.equals("error", ignoreCase = true)) {
             renderMessage(message.ifBlank { DreamShaderBundle.message("preview.panel.error") })
@@ -312,32 +344,20 @@ internal class DreamShaderMaterialPreviewPanel(
         client.sendProbe(line)
     }
 
-    private fun renderImage(path: Path) {
-        val file = path.toFile()
-        if (!file.exists() || !file.isFile) {
-            renderMessage(DreamShaderBundle.message("preview.panel.imageMissing", path.toString().replace('\\', '/')))
-            return
-        }
-        val cacheBust = System.currentTimeMillis()
-        swingImageLabel.text = null
-        swingImageLabel.icon = ImageIcon(file.path)
-        swingImageLabel.preferredSize = Dimension(512, 512)
-        swingImageLabel.revalidate()
-        swingImageLabel.repaint()
-    }
-
     private fun renderMessage(message: String) {
         swingImageLabel.icon = null
         swingImageLabel.text = message
     }
 
-    private fun activeDsmFile(): VirtualFile? {
+    private fun activePreviewFile(): VirtualFile? {
         val selected = FileEditorManager.getInstance(project).selectedFiles.firstOrNull()
-        if (selected != null && isDsmFile(selected)) return selected
+        if (selected != null && isPreviewFile(selected)) return selected
         return null
     }
 
     override fun dispose() {
+        refreshGeneration++
+        wsClient?.close()
         if (project.getService(DreamShaderMaterialPreviewPanelService::class.java).panel === this) {
             project.getService(DreamShaderMaterialPreviewPanelService::class.java).panel = null
         }
@@ -488,6 +508,6 @@ internal class DreamShaderMaterialPreviewPanel(
     }
 
     companion object {
-        private fun isDsmFile(file: VirtualFile): Boolean = file.extension?.lowercase() == "dsm"
+        internal fun isPreviewFile(file: VirtualFile): Boolean = file.extension?.lowercase() in setOf("dsm", "dss", "dsi")
     }
 }

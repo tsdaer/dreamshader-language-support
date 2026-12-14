@@ -91,14 +91,8 @@ class DreamShaderLineMarkerProvider : RelatedItemLineMarkerProvider() {
         val file = element.containingFile?.virtualFile ?: return
         val line = element.containingFile.viewProvider.document?.getLineNumber(element.textRange.startOffset)?.plus(1) ?: return
         val diagnostic = element.project.getService(DreamShaderBridgeDiagnosticsRepository::class.java)
-            .diagnosticsForFile(file)
-            .firstOrNull { it.line == line }
-            ?: return
-        val icon = if (diagnostic.severity.contains("warn", ignoreCase = true)) {
-            AllIcons.General.Warning
-        } else {
-            AllIcons.General.Error
-        }
+            .getSnapshot().atLine(file.path, line) ?: return
+        val icon = diagnostic.level.icon
         val builder = NavigationGutterIconBuilder
             .create(icon)
             .setTargets(element)

@@ -2479,9 +2479,7 @@ internal class DreamShaderSemanticAnnotationPipeline {
             }
             if (DreamShaderImportResolver.resolveImport(file, importPath) != null) return@forEach
 
-            val packageRootAnalysis = file.project.basePath?.let { basePath ->
-                DreamShaderImportResolver.analyzePackageRootImport(basePath, importPath)
-            }
+            val packageRootAnalysis = DreamShaderImportResolver.analyzePackageRootImport(file, importPath)
             val diagnosticMessage = packageRootAnalysis?.let { analysis ->
                 when {
                     analysis.resolvedEntryRelativePath == null && !analysis.manifestEntryValid ->

@@ -7,7 +7,7 @@ Version-specific package impacts should first be captured in `roadmap.md` or a d
 ## DreamShader Package Baseline
 
 Primary package reference (upstream):
-- https://github.com/TypeDreamMoon/DreamShader/blob/v2.2.0/Docs/tools/packages.md
+- https://github.com/TypeDreamMoon/DreamShader/blob/v2.3.0/Docs/tools/packages.md
 
 DreamShader 2.2.0 builds supported package sources under `Assets/` and package headers that opt into generation. Examples are excluded. Rider offers header generation completions; Unreal generates the assets and reports their paths.
 
@@ -33,12 +33,14 @@ Required metadata file:
 
 ### 2. Install Location and Lock File
 
+The project source root defaults to `DreamSource/Shader`. Unreal source settings can override it. Projects that only have the old `DShader` directory keep using it.
+
 Install target in project:
-- `DShader/Packages/<package-name>/`
+- `<source-root>/Packages/<package-name>/`
 - Scoped names (for example `@typedreammoon/dream-noise`) keep their scoped path.
 
 Lock file:
-- `DShader/dreamshader.lock.json` must be created/updated on install/update/remove.
+- `<source-root>/dreamshader.lock.json` must be created/updated on install/update/remove.
 - Lock entries should track at least: package name, version, repository, commit, install path.
 
 Example handling:

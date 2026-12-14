@@ -49,7 +49,7 @@ class DreamShaderDshCodeCatalogTest {
         val entry = requireNotNull(DreamShaderDshCodeCatalog.lookup("DSH2248"))
         val url = DreamShaderDshCodeCatalog.documentationUrl(entry)
         assertEquals(
-            "https://github.com/TypeDreamMoon/DreamShader/blob/v2.2.0/Docs/diagnostics/DSH2xxx.md#dsh2248",
+            "https://github.com/TypeDreamMoon/DreamShader/blob/v2.3.0/Docs/diagnostics/DSH2xxx.md#dsh2248",
             url
         )
     }
@@ -60,5 +60,15 @@ class DreamShaderDshCodeCatalogTest {
         assertEquals("info", DreamShaderDshCodeCatalog.lookup("DSH8277")?.severity)
         assertEquals(listOf("DSH8278"), DreamShaderDshCodeCatalog.matching("dsh827", "warning")
             .map { it.code }.filter { it >= "DSH8277" })
+    }
+
+    @Test
+    fun completeMessagesAndLegacyLookup() {
+        val active = listOf("info", "warning", "error").flatMap { DreamShaderDshCodeCatalog.matching("", it) }
+        assertEquals(850, active.size)
+        assertTrue(active.none { it.code == "DSH8318" })
+        val old = requireNotNull(DreamShaderDshCodeCatalog.lookup("DSH8318"))
+        assertTrue(DreamShaderDshCodeCatalog.documentationUrl(old).contains("/v2.2.0/"))
+        assertTrue(requireNotNull(DreamShaderDshCodeCatalog.lookup("DSH1038")).message.endsWith("got '{3}'."))
     }
 }

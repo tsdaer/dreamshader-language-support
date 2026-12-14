@@ -31,6 +31,7 @@ internal class DreamShaderBridgeToolWindowFactory : ToolWindowFactory, DumbAware
     override fun createToolWindowContent(project: Project, toolWindow: ToolWindow) {
         val panel = DreamShaderBridgeDiagnosticsPanel(project)
         val content = ContentFactory.getInstance().createContent(panel, "", false)
+        content.setDisposer(panel)
         toolWindow.contentManager.addContent(content)
     }
 
@@ -41,11 +42,12 @@ internal class DreamShaderBridgeToolWindowFactory : ToolWindowFactory, DumbAware
 
 private class DreamShaderBridgeDiagnosticsPanel(
     private val project: Project
-) : JPanel(BorderLayout()) {
+) : JPanel(BorderLayout()), com.intellij.openapi.Disposable {
     private val model = BridgeDiagnosticsTableModel()
     private val table = JBTable(model)
     private val summary = JLabel(" ").apply { foreground = UIUtil.getContextHelpForeground() }
-    private val repository = project.getService(DreamShaderBridgeDiagnosticsRepository::class.java)
+    private var disposed = false
+    override fun dispose() { disposed = true }
 
     init {
         val toolbar = JPanel(BorderLayout()).apply {
@@ -82,6 +84,9 @@ private class DreamShaderBridgeDiagnosticsPanel(
 
         add(toolbar, BorderLayout.NORTH)
         add(scrollPane, BorderLayout.CENTER)
+        project.messageBus.connect(this).subscribe(BridgeRefreshListener.TOPIC, BridgeRefreshListener { snapshot, _ ->
+            render(snapshot)
+        })
         refresh()
     }
 
@@ -95,16 +100,17 @@ private class DreamShaderBridgeDiagnosticsPanel(
     }
 
     private fun refresh() {
-        val snapshot = repository.refresh(activeDreamShaderFile(project))
-        model.setDiagnostics(snapshot.diagnostics)
-        val errors = snapshot.diagnostics.count { it.severity.equals("error", ignoreCase = true) }
-        val warnings = snapshot.diagnostics.count { it.severity.equals("warning", ignoreCase = true) }
-        val other = snapshot.diagnostics.size - errors - warnings
-        val dbTag = when {
-            snapshot.loadedFromPath == null -> "no source"
-            snapshot.loadedFromPath.endsWith("bridge.db") -> "bridge.db"
-            else -> "diagnostics.json"
+        project.getService(DreamShaderBridgeRefresh::class.java).request(activeDreamShaderFile(project)) {
+            if (!disposed) render(it)
         }
+    }
+
+    private fun render(snapshot: DreamShaderBridgeDiagnosticsSnapshot) {
+        model.setDiagnostics(snapshot.diagnostics)
+        val errors = snapshot.errors
+        val warnings = snapshot.warnings
+        val other = snapshot.diagnostics.size - errors - warnings
+        val dbTag = snapshot.loadedFromPath?.substringAfterLast('/') ?: "no source"
         val summaryText = "${snapshot.diagnostics.size} diagnostics — $errors errors, $warnings warnings"
         val otherTag = if (other > 0) ", $other info" else ""
         summary.text = summaryText + otherTag + "  |  " + dbTag
@@ -203,11 +209,7 @@ private class DiagnosticTableCellRenderer : ColoredTableCellRenderer() {
         val entry = com.github.tsdaer.dreamshaderlanguagesupport.language.core.DreamShaderDshCodeCatalog.lookup(code)
         when (column) {
             0 -> {
-                icon = when (diag.severity.lowercase()) {
-                    "error" -> AllIcons.General.Error
-                    "warning" -> AllIcons.General.Warning
-                    else -> AllIcons.General.Information
-                }
+                icon = diag.level.icon
             }
             1 -> {
                 if (code != null) {

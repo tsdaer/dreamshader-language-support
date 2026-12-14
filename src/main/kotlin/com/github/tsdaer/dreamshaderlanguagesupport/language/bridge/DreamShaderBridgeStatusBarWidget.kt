@@ -10,7 +10,6 @@ import com.intellij.openapi.wm.StatusBar
 import com.intellij.openapi.wm.StatusBarWidget
 import com.intellij.openapi.wm.StatusBarWidgetFactory
 import com.intellij.ui.ClickListener
-import com.intellij.ui.JBColor
 import com.intellij.util.ui.JBUI
 import java.awt.event.MouseEvent
 import javax.swing.*
@@ -34,7 +33,7 @@ private class DreamShaderBridgeStatusBarWidget(
 ) : CustomStatusBarWidget {
     private val label = JLabel()
     private var statusBar: StatusBar? = null
-    private val repository = project.getService(DreamShaderBridgeDiagnosticsRepository::class.java)
+    private val service = project.getService(DreamShaderBridgeRefresh::class.java)
 
     init {
         label.border = JBUI.Borders.empty(0, 4)
@@ -44,7 +43,7 @@ private class DreamShaderBridgeStatusBarWidget(
                 return true
             }
         }.installOn(label)
-        refreshAndRender()
+        project.messageBus.connect(this).subscribe(BridgeRefreshListener.TOPIC, BridgeRefreshListener(::render))
     }
 
     override fun ID(): String = WIDGET_ID
@@ -53,6 +52,13 @@ private class DreamShaderBridgeStatusBarWidget(
     override fun getComponent(): JComponent = label
 
     private fun refreshAndRender() {
+        val active = FileEditorManager.getInstance(project).selectedFiles.firstOrNull()
+        service.request(active) { snapshot ->
+            if (statusBar != null) render(snapshot, service.currentStatus())
+        }
+    }
+
+    private fun render(snapshot: DreamShaderBridgeDiagnosticsSnapshot, liveness: DreamShaderBridgeStatus.Liveness) {
         val settings = project.getService(DreamShaderProjectSettings::class.java)?.state
         if (settings != null && !settings.showStatusBar) {
             label.icon = AllIcons.Actions.Cancel
@@ -60,16 +66,9 @@ private class DreamShaderBridgeStatusBarWidget(
             label.toolTipText = null
             return
         }
-        val activeFile = FileEditorManager.getInstance(project).selectedFiles.firstOrNull()
-        val snapshot = repository.refresh(activeFile)
-        val warnings = snapshot.diagnostics.count { it.severity == "warning" || it.severity == "warn" }
-        val errors = snapshot.diagnostics.size - warnings
-        val isDb = snapshot.loadedFromPath?.endsWith("bridge.db") == true
-
-        // A3.5：status.json 心跳 + owner.lock 语义 → 编辑器在线/离线。
-        val bridgeDir = DreamShaderBridgePathResolver.resolveBridgeDirectory(project, activeFile)
-        val liveness = DreamShaderBridgeStatus.resolveLiveness(bridgeDir)
-
+        val warnings = snapshot.warnings
+        val errors = snapshot.errors
+        val isDb = snapshot.loadedFromPath?.endsWith(".db") == true
         label.icon = when {
             errors > 0 -> AllIcons.General.Error
             warnings > 0 -> AllIcons.General.Warning

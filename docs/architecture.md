@@ -90,18 +90,17 @@ Design goal:
 ### 6. Bridge Integration
 
 - `DreamShaderBridgePathResolver`
-  - resolves project root + `Saved/DreamShader/Bridge` path
+  - resolves the Unreal root and selects the 2.3 Bridge under `Intermediate/DreamSource/Shader` or the legacy Saved directory.
 - `DreamShaderBridgeDiagnosticsRepository`
-  - reads diagnostics from `bridge.db` (SQLite, upstream v1.5.0+ primary transport) with transparent fallback to `diagnostics.json`
-  - exposes immutable snapshots
-- `DreamShaderBridgeDatabaseReader`
-  - raw JDBC reader for the SQLite `diagnostics` and `meta` tables; uses IntelliJ Platform bundled `com.intellij.database` module
+  - publishes snapshots indexed by canonical path and line. A successful empty read clears diagnostics.
+- `DreamShaderBridgeStore` and `DreamShaderBridgeDatabaseReader`
+  - open SQLite read-only using the bundled JDBC driver, including WAL commits. The 2.3 database holds diagnostics, documents, source_index and meta. Legacy projects retain bridge.db and JSON readers.
 - `DreamShaderBridgeToolWindowFactory`
   - renders the Bridge diagnostics tool window.
 - `DreamShaderBridgeActions` / `DreamShaderBridgeCommandExecutor`
   - refresh/open Bridge diagnostics and run configurable recompile/clean commands.
 - `DreamShaderBridgeFileWatcher`
-  - listens for Bridge output file changes (`diagnostics.json`, `bridge.db`, `settings.json`, manifests, preview) and refreshes diagnostics/preview consumers.
+  - debounces database, WAL, legacy and preview events. Background checks cover excluded Intermediate directories. Revision changes invalidate per-part caches.
 - `DreamShaderMaterialExpressionManifest`
   - supports `namespace + member` lookup and preserves `expressionClassNames()` compatibility for older call sites.
   - material expression data merge order:

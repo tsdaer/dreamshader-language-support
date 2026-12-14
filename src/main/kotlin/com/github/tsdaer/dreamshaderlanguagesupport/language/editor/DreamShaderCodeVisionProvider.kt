@@ -13,6 +13,8 @@ import com.intellij.codeInsight.codeVision.CodeVisionProvider
 import com.intellij.codeInsight.codeVision.CodeVisionRelativeOrdering
 import com.intellij.codeInsight.codeVision.CodeVisionState
 import com.intellij.codeInsight.codeVision.ui.model.ClickableTextCodeVisionEntry
+import com.intellij.openapi.application.ReadAction
+import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.project.Project
@@ -23,7 +25,6 @@ import com.intellij.psi.PsiDocumentManager
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.SyntaxTraverser
-import java.awt.event.MouseEvent
 
 class DreamShaderCodeVisionProvider : CodeVisionProvider<Void?> {
     override val name: String
@@ -45,16 +46,24 @@ class DreamShaderCodeVisionProvider : CodeVisionProvider<Void?> {
 
     override fun precomputeOnUiThread(editor: Editor): Void? = null
 
-    override fun computeCodeVision(editor: Editor, uiData: Void?): CodeVisionState {
+    override fun computeCodeVision(editor: Editor, uiData: Void?): CodeVisionState =
+        ReadAction.computeBlocking<CodeVisionState, RuntimeException> { collectHints(editor) }
+
+    private fun collectHints(editor: Editor): CodeVisionState {
+        if (editor.isDisposed) return CodeVisionState.Ready(emptyList())
         val project = editor.project ?: return CodeVisionState.Ready(emptyList())
+        if (project.isDisposed) return CodeVisionState.Ready(emptyList())
         val file = PsiDocumentManager.getInstance(project).getPsiFile(editor.document) ?: return CodeVisionState.Ready(emptyList())
         if (file.language != DreamShaderLanguage) return CodeVisionState.Ready(emptyList())
 
         val lenses = ArrayList<Pair<TextRange, CodeVisionEntry>>()
+        val summary by lazy { projectSummary(file) }
         val traverser = SyntaxTraverser.psiTraverser(file)
         for (element in traverser) {
             if (element !is DreamShaderDeclaration) continue
-            val hint = computeHint(element, file) ?: continue
+            ProgressManager.checkCanceled()
+            val name = DreamShaderDeclarationPresentation.displayName(element) ?: continue
+            val hint = summary.hint(name)
             val range = element.textRange
             val entry = ClickableTextCodeVisionEntry(hint, id, onClick = { _, _ -> })
             lenses.add(range to entry)
@@ -94,6 +103,14 @@ class DreamShaderCodeVisionProvider : CodeVisionProvider<Void?> {
     fun computeHint(element: PsiElement, file: PsiFile): String? {
         val declaration = element as? DreamShaderDeclaration ?: return null
         val name = DreamShaderDeclarationPresentation.displayName(declaration) ?: return null
+        return projectSummary(file).hint(name)
+    }
+
+    private data class ProjectSummary(val bridge: String, val sources: Int) {
+        fun hint(name: String) = DreamShaderBundle.message("codeVision.hint.summary", bridge, sources, name)
+    }
+
+    private fun projectSummary(file: PsiFile): ProjectSummary {
         val hasBridge = resolveExistingBridgeDirectory(file.project, file.virtualFile) != null
         val packageSources = DreamShaderPackageIndexLoader.resolveIndexSources(file.project).size
         val bridgeLabel = if (hasBridge) {
@@ -101,7 +118,7 @@ class DreamShaderCodeVisionProvider : CodeVisionProvider<Void?> {
         } else {
             DreamShaderBundle.message("codeVision.label.bridgeUnavailable")
         }
-        return DreamShaderBundle.message("codeVision.hint.summary", bridgeLabel, packageSources, name)
+        return ProjectSummary(bridgeLabel, packageSources)
     }
 
     internal sealed interface CodeVisionClickPlan {

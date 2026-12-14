@@ -217,4 +217,50 @@ class DreamShaderDscActionsTest : BasePlatformTestCase() {
         assertEquals(listOf("dsc", "fmt", file.path.replace('\\', '/')), capturedCommands[0].command)
         assertEquals(listOf("dsc", "index"), capturedCommands[1].command)
     }
+
+    fun testLargeOutputIsDrainedAndBounded() {
+        val binary = Paths.get(System.getProperty("java.home"), "bin", "java").toString()
+        val source = javaProbe()
+        try {
+            val command = listOf(binary, source.toString(), "write")
+            val result = DreamShaderDscCommandRunner.execute(command, null, 30)
+            assertEquals(result.output, 7, result.exitCode)
+            assertTrue(result.output.startsWith("large-output:"))
+            assertTrue(result.output.length <= 4000)
+        } finally {
+            java.nio.file.Files.deleteIfExists(source)
+        }
+    }
+
+    fun testTimeoutAndCancellationStopProcess() {
+        val binary = Paths.get(System.getProperty("java.home"), "bin", "java").toString()
+        val source = javaProbe()
+        try {
+            val command = listOf(binary, source.toString(), "sleep")
+            assertEquals(-1, DreamShaderDscCommandRunner.execute(command, null, 1).exitCode)
+            var checks = 0
+            try {
+                DreamShaderDscCommandRunner.execute(command, null, 10) {
+                    if (++checks > 1) throw com.intellij.openapi.progress.ProcessCanceledException()
+                }
+                fail("Expected cancellation")
+            } catch (_: com.intellij.openapi.progress.ProcessCanceledException) {
+                assertEquals(2, checks)
+            }
+        } finally {
+            java.nio.file.Files.deleteIfExists(source)
+        }
+    }
+
+    private fun javaProbe() = java.nio.file.Files.createTempFile("DscOutput", ".java").also {
+        java.nio.file.Files.writeString(it, """
+            class Probe {
+                public static void main(String[] args) throws Exception {
+                    if (args[0].equals("sleep")) Thread.sleep(30000);
+                    System.out.print("large-output:" + "x".repeat(1048576));
+                    System.exit(7);
+                }
+            }
+        """.trimIndent())
+    }
 }

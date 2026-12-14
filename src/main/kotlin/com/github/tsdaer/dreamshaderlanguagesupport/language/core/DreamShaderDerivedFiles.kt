@@ -17,6 +17,7 @@ object DreamShaderDerivedFiles {
     private val DERIVED_SEGMENT_RUNS: List<List<String>> = listOf(
         listOf(DECOMPILED_SEGMENT),
         listOf("Intermediate", "DreamShader"),
+        listOf("Intermediate", "DreamSource", "Shader"),
     )
 
     fun isDerivedPath(path: String): Boolean {

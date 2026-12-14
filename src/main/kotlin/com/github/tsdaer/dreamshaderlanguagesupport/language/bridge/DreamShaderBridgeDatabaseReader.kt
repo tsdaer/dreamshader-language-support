@@ -7,7 +7,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.contentOrNull
-import java.io.File
 
 internal object DreamShaderBridgeDatabaseReader {
 
@@ -18,31 +17,30 @@ internal object DreamShaderBridgeDatabaseReader {
         sourceFileFilter: String? = null
     ): List<DreamShaderBridgeDiagnostic> {
         if (dbPath.isNullOrBlank()) return emptyList()
-        val file = File(dbPath)
-        if (!file.exists()) return emptyList()
-
-        val conn = DreamShaderBridgeDatabaseConnection.connect(dbPath) ?: return emptyList()
-        return try {
-            val stmt = conn.createStatement()
-            val rs = stmt.executeQuery("SELECT json FROM diagnostics")
-            val result = mutableListOf<DreamShaderBridgeDiagnostic>()
-            while (rs.next()) {
-                rs.getString("json")?.let { result.addAll(parseDiagnosticsFromJson(it)) }
-            }
-            rs.close()
-            stmt.close()
-            result
-        } catch (_: Exception) {
-            emptyList()
-        } finally {
-            DreamShaderBridgeDatabaseConnection.disconnect(conn)
-        }
+        return queryDiagnostics(dbPath, sourceFileFilter).orEmpty()
     }
 
-    private fun parseDiagnosticsFromJson(rawJson: String): List<DreamShaderBridgeDiagnostic> {
+    // null means read failure. A successful empty result clears previous diagnostics.
+    fun queryDiagnostics(dbPath: String, sourceFileFilter: String? = null): List<DreamShaderBridgeDiagnostic>? =
+        readBridgeDatabase(dbPath) { connection ->
+            val sql = "SELECT path, json FROM diagnostics" + if (sourceFileFilter == null) "" else " WHERE path = ?"
+            connection.prepareStatement(sql).use { statement ->
+                if (sourceFileFilter != null) statement.setString(1, sourceFileFilter.replace('\\', '/'))
+                statement.executeQuery().use { rows ->
+                    buildList {
+                        while (rows.next()) {
+                            val json = rows.getString(2) ?: continue
+                            addAll(parseDiagnosticsFromJson(json, rows.getString(1)))
+                        }
+                    }
+                }
+            }
+        }
+
+    private fun parseDiagnosticsFromJson(rawJson: String, rowPath: String): List<DreamShaderBridgeDiagnostic> {
         return try {
             val element = jsonParser.parseToJsonElement(rawJson)
-            val filePath = element.jsonObject["path"]?.jsonPrimitive?.contentOrNull ?: ""
+            val filePath = element.jsonObject["path"]?.jsonPrimitive?.contentOrNull ?: rowPath
             element.jsonObject["diagnostics"]?.jsonArray
                 ?.mapNotNull { parseDiagnostic(it, filePath) }
                 .orEmpty()

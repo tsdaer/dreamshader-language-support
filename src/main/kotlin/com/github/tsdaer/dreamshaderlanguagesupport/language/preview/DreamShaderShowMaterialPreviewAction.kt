@@ -20,7 +20,7 @@ class DreamShaderShowMaterialPreviewAction : DumbAwareAction() {
         val project = e.project ?: return
         val contextFile = e.getData(CommonDataKeys.VIRTUAL_FILE)
         val selected = contextFile ?: FileEditorManager.getInstance(project).selectedFiles.firstOrNull()
-        if (selected?.extension?.lowercase() != "dsm") {
+        if (selected == null || !DreamShaderMaterialPreviewPanel.isPreviewFile(selected)) {
             DreamShaderPackageNotifier.warn(
                 project,
                 DreamShaderBundle.message("preview.title"),
@@ -39,7 +39,7 @@ class DreamShaderShowMaterialPreviewAction : DumbAwareAction() {
             return
         }
         toolWindow.activate {
-            project.getService(DreamShaderMaterialPreviewPanelService::class.java).panel?.showCurrentFileAndRequest()
+            project.getService(DreamShaderMaterialPreviewPanelService::class.java).panel?.showCurrentFileAndRequest(selected)
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.github.tsdaer.dreamshaderlanguagesupport.language.templates
 
+import com.github.tsdaer.dreamshaderlanguagesupport.language.settings.DreamShaderProjectSettings
 import com.github.tsdaer.dreamshaderlanguagesupport.language.templates.DreamShaderDefaultTemplatePropertiesProvider
 import com.github.tsdaer.dreamshaderlanguagesupport.language.templates.DreamShaderTemplateNames
 import com.github.tsdaer.dreamshaderlanguagesupport.language.templates.DreamShaderTemplateService
@@ -18,6 +19,10 @@ import kotlin.io.path.*
 class DreamShaderTemplateCommandsTest : BasePlatformTestCase() {
     override fun setUp() {
         super.setUp()
+        val settings = project.getService(DreamShaderProjectSettings::class.java).state
+        val previous = settings.sourceDirectory
+        com.intellij.openapi.util.Disposer.register(testRootDisposable) { settings.sourceDirectory = previous }
+        settings.sourceDirectory = "DShader"
         myFixture.addFileToProject(
             "Builtin/Texture.dsh",
             """

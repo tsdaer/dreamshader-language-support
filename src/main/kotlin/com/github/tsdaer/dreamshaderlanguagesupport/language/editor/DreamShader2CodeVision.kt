@@ -2,17 +2,14 @@ package com.github.tsdaer.dreamshaderlanguagesupport.language.editor
 
 import com.github.tsdaer.dreamshaderlanguagesupport.language.core.DreamShaderDialects
 import com.github.tsdaer.dreamshaderlanguagesupport.language.core.DreamShaderPsiFile
-import com.github.tsdaer.dreamshaderlanguagesupport.language.packages.DreamShaderImportResolver
+import com.github.tsdaer.dreamshaderlanguagesupport.language.symbols.DreamShader2InstanceModel
 import com.github.tsdaer.dreamshaderlanguagesupport.language.psi.DreamShader2FunctionDeclaration
 import com.github.tsdaer.dreamshaderlanguagesupport.language.psi.DreamShader2PragmaDirective
 import com.intellij.codeInsight.codeVision.CodeVisionEntry
 import com.intellij.codeInsight.codeVision.ui.model.ClickableTextCodeVisionEntry
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.util.TextRange
-import com.intellij.psi.PsiDocumentManager
-import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
-import com.intellij.psi.PsiManager
 import com.intellij.psi.search.searches.ReferencesSearch
 import com.intellij.psi.util.PsiTreeUtil
 
@@ -56,7 +53,7 @@ internal object DreamShader2CodeVision {
                         range to ClickableTextCodeVisionEntry(
                             "$PARENT_HINT_PREFIX$parentName",
                             providerId,
-                            onClick = { _, editor -> openParent(editor, file, parentName) },
+                            onClick = { _, editor -> openParent(editor, file) },
                         ),
                     )
                 }
@@ -74,9 +71,10 @@ internal object DreamShader2CodeVision {
         return leaf.textRange
     }
 
-    private fun openParent(editor: com.intellij.openapi.editor.Editor, file: PsiFile, parentName: String) {
+    private fun openParent(editor: com.intellij.openapi.editor.Editor, file: DreamShaderPsiFile) {
         val project = editor.project ?: return
-        val target = DreamShaderImportResolver.resolveImport(file, parentName) ?: return
+        if (!file.isValid) return
+        val target = DreamShader2InstanceModel.parentSource(file)?.virtualFile ?: return
         FileEditorManager.getInstance(project).openFile(target, true)
     }
 

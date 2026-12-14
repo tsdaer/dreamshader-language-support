@@ -14,6 +14,29 @@ import com.intellij.openapi.ui.Messages
 import com.intellij.openapi.util.text.StringUtil
 import java.io.File
 import java.util.concurrent.TimeUnit
+import com.intellij.openapi.progress.ProgressIndicator
+import com.intellij.openapi.progress.ProgressManager
+import com.intellij.openapi.progress.Task
+import com.intellij.openapi.progress.ProcessCanceledException
+import java.util.concurrent.FutureTask
+import kotlin.concurrent.thread
+
+/** Keep action context access, dialogs and notifications on the EDT. */
+internal fun <T : Any> runBridgeTask(project: Project, title: String, work: () -> T, done: (T) -> Unit) {
+    if (ApplicationManager.getApplication().isUnitTestMode) {
+        done(work())
+        return
+    }
+    object : Task.Backgroundable(project, title, true) {
+        private var result: T? = null
+        override fun run(indicator: ProgressIndicator) {
+            result = work()
+        }
+        override fun onSuccess() {
+            if (!project.isDisposed) result?.let(done)
+        }
+    }.queue()
+}
 
 private val DSC_EXTENSIONS = setOf("dsm", "dsf", "dsh", "dss", "dsi")
 
@@ -65,27 +88,58 @@ internal object DreamShaderDscCommandRunner {
         val command = commandFor(dscPath, args)
         val hooked = DreamShaderDscActionTestHooks.commandRunner
         if (hooked != null) {
-            return hooked(command, project.basePath)
+            return hooked(command, DreamShaderLayout.root(project))
         }
-        return runCatching {
-            val workingDir = project.basePath?.let { File(it) }?.takeIf { it.isDirectory }
+        return execute(command, DreamShaderLayout.root(project)?.let(::File))
+    }
+
+    internal fun execute(
+        command: List<String>, workingDir: File?, timeoutSeconds: Long = TIMEOUT_SECONDS,
+        checkCanceled: () -> Unit = { ProgressManager.checkCanceled() }
+    ): DreamShaderDscResult {
+        return try {
+            checkCanceled()
             val process = ProcessBuilder(command)
                 .redirectErrorStream(true)
-                .apply { workingDir?.let { directory(it) } }
+                .apply { workingDir?.takeIf { it.isDirectory }?.let { directory(it) } }
                 .start()
-            val finished = process.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-            if (!finished) {
-                process.destroyForcibly()
-                DreamShaderDscResult(-1, DreamShaderBundle.message("dsc.notification.timedOut", TIMEOUT_SECONDS))
-            } else {
-                val output = process.inputStream.bufferedReader().readText()
-                DreamShaderDscResult(process.exitValue(), StringUtil.shortenTextWithEllipsis(output, MAX_OUTPUT_CHARS, 0))
+            try {
+                process.outputStream.close()
+                // Drain concurrently even after reaching the notification limit.
+                val output = FutureTask {
+                    process.inputStream.bufferedReader().use { reader ->
+                        val buffer = CharArray(8192)
+                        val text = StringBuilder()
+                        while (true) {
+                            val count = reader.read(buffer)
+                            if (count < 0) break
+                            text.append(buffer, 0, minOf(count, MAX_OUTPUT_CHARS + 1 - text.length))
+                        }
+                        StringUtil.shortenTextWithEllipsis(text.toString(), MAX_OUTPUT_CHARS, 0)
+                    }
+                }
+                thread(name = "DreamShader dsc output", isDaemon = true) { output.run() }
+                val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(timeoutSeconds)
+                while (!process.waitFor(100, TimeUnit.MILLISECONDS)) {
+                    checkCanceled()
+                    if (System.nanoTime() >= deadline) {
+                        return DreamShaderDscResult(-1, DreamShaderBundle.message("dsc.notification.timedOut", timeoutSeconds))
+                    }
+                }
+                DreamShaderDscResult(process.exitValue(), output.get(2, TimeUnit.SECONDS))
+            } finally {
+                if (process.isAlive) {
+                    process.descendants().use { children -> children.forEach { it.destroyForcibly() } }
+                    process.destroyForcibly()
+                }
             }
-        }.getOrElse {
-            DreamShaderDscResult(
-                -1,
-                DreamShaderBundle.message("dsc.notification.launchFailed", it.message ?: "")
-            )
+        } catch (cancel: ProcessCanceledException) {
+            throw cancel
+        } catch (interrupted: InterruptedException) {
+            Thread.currentThread().interrupt()
+            throw ProcessCanceledException(interrupted)
+        } catch (error: Exception) {
+            DreamShaderDscResult(-1, DreamShaderBundle.message("dsc.notification.launchFailed", error.message ?: ""))
         }
     }
 }
@@ -152,12 +206,13 @@ abstract class DreamShaderDscActionBase(
             notify(project, NotificationType.WARNING, DreamShaderBundle.message("dsc.notification.noActiveFile"))
             return
         }
-        val result = DreamShaderDscCommandRunner.run(project, dsc, args)
-        if (result.success) {
-            onSuccess(project, args, result)
-        } else {
-            onFailure(project, args, result)
+        runDsc(project, dsc, args) { result ->
+            if (result.success) onSuccess(project, args, result) else onFailure(project, args, result)
         }
+    }
+
+    protected fun runDsc(project: Project, dsc: String, args: List<String>, done: (DreamShaderDscResult) -> Unit) {
+        runBridgeTask(project, templatePresentation.text, { DreamShaderDscCommandRunner.run(project, dsc, args) }, done)
     }
 
     protected fun activeDreamShaderFile(e: AnActionEvent): String? {
@@ -182,9 +237,17 @@ class DreamShaderDscCheckAction : DreamShaderDscActionBase(
 
     override fun onSuccess(project: Project, args: List<String>, result: DreamShaderDscResult) {
         super.onSuccess(project, args, result)
-        // 引擎刚重写过诊断工件；让仓库立即重读当前文件。
-        val activeFile = FileEditorManager.getInstance(project).selectedFiles.firstOrNull()
-        project.getService(DreamShaderBridgeDiagnosticsRepository::class.java).refresh(activeFile)
+        refreshDiagnostics(project, args)
+    }
+
+    override fun onFailure(project: Project, args: List<String>, result: DreamShaderDscResult) {
+        super.onFailure(project, args, result)
+        refreshDiagnostics(project, args)
+    }
+
+    private fun refreshDiagnostics(project: Project, args: List<String>) {
+        val file = com.intellij.openapi.vfs.LocalFileSystem.getInstance().findFileByPath(args.last())
+        project.getService(DreamShaderBridgeRefresh::class.java).request(file)
     }
 }
 
@@ -228,7 +291,12 @@ class DreamShaderDscMigrateAction : DreamShaderDscActionBase(
         }
 
         // 第一步：预演。`-Check` 只证明迁移可行，不写任何文件。
-        val checkResult = DreamShaderDscCommandRunner.run(project, dsc, listOf("migrate", file, "-Check"))
+        runDsc(project, dsc, listOf("migrate", file, "-Check")) { checkResult ->
+            confirmMigration(project, dsc, file, checkResult)
+        }
+    }
+
+    private fun confirmMigration(project: Project, dsc: String, file: String, checkResult: DreamShaderDscResult) {
         if (!checkResult.success) {
             notify(
                 project,
@@ -257,7 +325,10 @@ class DreamShaderDscMigrateAction : DreamShaderDscActionBase(
             return
         }
 
-        val result = DreamShaderDscCommandRunner.run(project, dsc, listOf("migrate", file))
+        runDsc(project, dsc, listOf("migrate", file)) { result -> reportMigration(project, file, result) }
+    }
+
+    private fun reportMigration(project: Project, file: String, result: DreamShaderDscResult) {
         if (result.success) {
             notify(
                 project,
@@ -276,4 +347,9 @@ class DreamShaderDscIndexAction : DreamShaderDscActionBase(
     "action.DreamShader.Dsc.Index.description"
 ) {
     override fun buildArgs(project: Project, e: AnActionEvent): List<String> = listOf("index")
+
+    override fun onSuccess(project: Project, args: List<String>, result: DreamShaderDscResult) {
+        super.onSuccess(project, args, result)
+        project.getService(DreamShaderBridgeRefresh::class.java).request(null)
+    }
 }

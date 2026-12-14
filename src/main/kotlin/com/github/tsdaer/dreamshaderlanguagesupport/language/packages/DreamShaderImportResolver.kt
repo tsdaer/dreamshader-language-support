@@ -1,6 +1,6 @@
 package com.github.tsdaer.dreamshaderlanguagesupport.language.packages
 
-import com.github.tsdaer.dreamshaderlanguagesupport.language.settings.DreamShaderProjectSettings
+import com.github.tsdaer.dreamshaderlanguagesupport.language.bridge.DreamShaderLayout
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiFile
@@ -29,8 +29,7 @@ internal object DreamShaderImportResolver {
     fun resolveImport(file: PsiFile, importPath: String, extensions: List<String>): VirtualFile? {
         val containing = file.virtualFile ?: return null
         val projectBase = projectBase(file) ?: return null
-        val settings = file.project.getService(DreamShaderProjectSettings::class.java)?.state
-        val sourceDir = settings?.sourceDirectory?.trim().orEmpty().ifBlank { "DShader" }.trimStart('/').trimEnd('/')
+        val sourceDir = sourceDirectory(file, projectBase)
         return resolveImport(
             projectBasePath = projectBase,
             containingDirectory = containing.parent,
@@ -45,7 +44,7 @@ internal object DreamShaderImportResolver {
         projectBasePath: String,
         containingDirectory: VirtualFile?,
         importPath: String,
-        sourceDirectory: String = "DShader",
+        sourceDirectory: String = DreamShaderLayout.sourceAt(projectBasePath),
         extensions: List<String> = IMPORT_EXTENSIONS,
         fileSystem: com.intellij.openapi.vfs.VirtualFileSystem = LocalFileSystem.getInstance()
     ): VirtualFile? {
@@ -81,8 +80,7 @@ internal object DreamShaderImportResolver {
 
     internal fun candidatePaths(file: PsiFile, target: VirtualFile): List<String> {
         val base = projectBase(file) ?: return emptyList()
-        val roots = discoverSourceRoots(rootFileSystem(file), normalizePath(base),
-            file.project.getService(DreamShaderProjectSettings::class.java)?.state?.sourceDirectory?.ifBlank { "DShader" } ?: "DShader")
+        val roots = discoverSourceRoots(rootFileSystem(file), normalizePath(base), sourceDirectory(file, base))
         val candidates = linkedSetOf<String>()
         file.virtualFile?.parent?.let { directory ->
             runCatching { Path.of(directory.path).relativize(Path.of(target.path)).toString().replace('\\', '/') }.getOrNull()?.let { candidates += it }
@@ -100,9 +98,10 @@ internal object DreamShaderImportResolver {
     }
 
     internal fun sourceRoot(file: PsiFile): String? {
-        val settings = file.project.getService(DreamShaderProjectSettings::class.java)?.state
         val base = projectBase(file) ?: return null
-        val roots = discoverSourceRoots(rootFileSystem(file), normalizePath(base), settings?.sourceDirectory?.ifBlank { "DShader" } ?: "DShader")
+        val directory = sourceDirectory(file, base)
+        if (!containsPath("$base/Plugins", file.virtualFile?.path.orEmpty())) return "$base/$directory"
+        val roots = discoverSourceRoots(rootFileSystem(file), normalizePath(base), directory)
         return roots.filter { containsPath(it.sourcePath, file.virtualFile?.path.orEmpty()) }.maxByOrNull { it.sourcePath.length }?.sourcePath
             ?: roots.first().sourcePath
     }
@@ -111,10 +110,14 @@ internal object DreamShaderImportResolver {
         val vf = file.virtualFile ?: return null
         if (vf.parent == null || vf.fileSystem.protocol == "file") return null
         val root = com.intellij.openapi.roots.ProjectFileIndex.getInstance(file.project).getContentRootForFile(vf) ?: return null
-        val source = file.project.getService(DreamShaderProjectSettings::class.java)?.state?.sourceDirectory?.ifBlank { "DShader" } ?: "DShader"
+        val source = DreamShaderLayout.source(file.project, root.path, root)
         return root.takeIf { containsPath("${root.path}/$source", vf.path) || containsPath("${root.path}/Plugins", vf.path) }
     }
-    private fun projectBase(file: PsiFile): String? = virtualProjectRoot(file)?.path ?: file.project.basePath
+
+    private fun sourceDirectory(file: PsiFile, base: String): String =
+        DreamShaderLayout.source(file.project, base, virtualProjectRoot(file))
+
+    private fun projectBase(file: PsiFile): String? = virtualProjectRoot(file)?.path ?: DreamShaderLayout.root(file.project)
     private fun rootFileSystem(file: PsiFile): com.intellij.openapi.vfs.VirtualFileSystem =
         virtualProjectRoot(file)?.fileSystem ?: LocalFileSystem.getInstance()
 
@@ -133,8 +136,11 @@ internal object DreamShaderImportResolver {
         val plugins = fs.findFileByPath("$projectBase/Plugins")
         plugins?.children.orEmpty()
             .asSequence()
-            .filter { it.isDirectory && it.findChild("DShader")?.isDirectory == true }
-            .forEach { plugin -> roots += SourceRoot("${normalizePath(plugin.path)}/DShader", plugin.name) }
+            .filter { it.isDirectory }
+            .forEach { plugin ->
+                val source = DreamShaderLayout.pluginSource(plugin) ?: return@forEach
+                roots += SourceRoot(normalizePath(plugin.path) + "/" + source, plugin.name)
+            }
         return roots
     }
 
@@ -282,13 +288,13 @@ internal object DreamShaderImportResolver {
     }
 
     internal fun analyzePackageRootImport(
-        projectBasePath: String,
+        file: PsiFile,
         importPath: String
     ): DreamShaderPackageRootImportAnalysis? {
         val normalizedImport = importPath.trim().replace('\\', '/')
         val packageSegments = parsePackageRootSegments(normalizedImport) ?: return null
-        val fs = LocalFileSystem.getInstance()
-        val packagesRoot = "${normalizePath(projectBasePath)}/DShader/Packages"
+        val fs = rootFileSystem(file)
+        val packagesRoot = (sourceRoot(file) ?: return null) + "/Packages"
         val packageDir = packageDir(fs, packagesRoot, packageSegments)
         if (packageDir == null || !packageDir.isValid || !packageDir.isDirectory) return null
 

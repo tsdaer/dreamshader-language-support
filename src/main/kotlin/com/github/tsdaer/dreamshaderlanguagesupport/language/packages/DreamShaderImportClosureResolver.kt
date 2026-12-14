@@ -133,7 +133,7 @@ internal object DreamShaderImportClosureResolver {
 
     private val CONFIG_KEY = Key.create<String>("dreamshader.import.config")
     private fun invalidateConfiguration(file: PsiFile) {
-        val configuration = file.project.getService(com.github.tsdaer.dreamshaderlanguagesupport.language.settings.DreamShaderProjectSettings::class.java).state.sourceDirectory
+        val configuration = DreamShaderImportResolver.sourceRoot(file)
         if (file.getUserData(CONFIG_KEY) != configuration) {
             file.putUserData(DIRECT_IMPORTS_KEY, null)
             file.putUserData(IMPORT_CLOSURE_KEY, null)

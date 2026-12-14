@@ -53,13 +53,13 @@
     {
       "code": "DSH1038",
       "severity": "error",
-      "message": "{0}({1}): '#{2}' needs a name made of letters, digits and underscores and not starting with a digit; got '{...",
+      "message": "{0}({1}): '#{2}' needs a name made of letters, digits and underscores and not starting with a digit; got '{3}'.",
       "docAnchor": "DSH1xxx.md#dsh1038"
     },
     {
       "code": "DSH1039",
       "severity": "error",
-      "message": "{0}({1}): '{3}' is a read-only built-in constant, so '#{2}' cannot change it. The 'DS_' prefix is reserved ...",
+      "message": "{0}({1}): '{3}' is a read-only built-in constant, so '#{2}' cannot change it. The 'DS_' prefix is reserved by DreamShader.",
       "docAnchor": "DSH1xxx.md#dsh1039"
     },
     {
@@ -191,7 +191,7 @@
     {
       "code": "DSH2160",
       "severity": "error",
-      "message": "Unsupported statement: the preprocessor line '#{0}' cannot appear inside a function body; mark the function...",
+      "message": "Unsupported statement: the preprocessor line '#{0}' cannot appear inside a function body; mark the function /// @custom to hand its body to the shader compiler.",
       "docAnchor": "DSH2xxx.md#dsh2160"
     },
     {
@@ -227,37 +227,37 @@
     {
       "code": "DSH2200",
       "severity": "error",
-      "message": "(built at runtime)",
+      "message": "A 1.x Graph expression used a comparison, a logical operator or `?:` outside an `if` condition.",
       "docAnchor": "DSH2xxx.md#dsh2200"
     },
     {
       "code": "DSH2201",
       "severity": "error",
-      "message": "(built at runtime)",
+      "message": "A 1.x Graph expression used `%`, a shift or a bitwise operator.",
       "docAnchor": "DSH2xxx.md#dsh2201"
     },
     {
       "code": "DSH2202",
       "severity": "error",
-      "message": "Expected no '[ ]' in a 1.x Graph expression, found '{0}', where 1.x silently dropped the index and everythi...",
+      "message": "Expected no '[ ]' in a 1.x Graph expression, found '{0}', where 1.x silently dropped the index and everything after it; use a swizzle such as '.r' or move this code to a .dss file.",
       "docAnchor": "DSH2xxx.md#dsh2202"
     },
     {
       "code": "DSH2203",
       "severity": "error",
-      "message": "Expected a constructor such as 'float3(x)' in a 1.x Graph expression, found the cast '({0})', which 1.x nev...",
+      "message": "Expected a constructor such as 'float3(x)' in a 1.x Graph expression, found the cast '({0})', which 1.x never had; move this code to a .dss file.",
       "docAnchor": "DSH2xxx.md#dsh2203"
     },
     {
       "code": "DSH2204",
       "severity": "error",
-      "message": "Expected an assignment only as a whole 1.x Graph statement, found one inside an expression; move this code ...",
+      "message": "Expected an assignment only as a whole 1.x Graph statement, found one inside an expression; move this code to a .dss file.",
       "docAnchor": "DSH2xxx.md#dsh2204"
     },
     {
       "code": "DSH2205",
       "severity": "error",
-      "message": "Expected '=' in a 1.x Graph assignment, found '{0}', which 1.x read as the declaration of a variable named ...",
+      "message": "Expected '=' in a 1.x Graph assignment, found '{0}', which 1.x read as the declaration of a variable named '{1}'; write 'x = x + y' or move this code to a .dss file.",
       "docAnchor": "DSH2xxx.md#dsh2205"
     },
     {
@@ -275,7 +275,7 @@
     {
       "code": "DSH2208",
       "severity": "error",
-      "message": "Expected a declaration, an assignment, a call or 'if' in a 1.x Graph body, found '{0}', which 1.x did not h...",
+      "message": "Expected a declaration, an assignment, a call or 'if' in a 1.x Graph body, found '{0}', which 1.x did not have; move this code to a .dss file.",
       "docAnchor": "DSH2xxx.md#dsh2208"
     },
     {
@@ -287,7 +287,7 @@
     {
       "code": "DSH2210",
       "severity": "error",
-      "message": "Expected at most one comparison in a 1.x Graph 'if' condition, found '{0}' as well, where 1.x silently drop...",
+      "message": "Expected at most one comparison in a 1.x Graph 'if' condition, found '{0}' as well, where 1.x silently dropped the rest of the condition; move this code to a .dss file.",
       "docAnchor": "DSH2xxx.md#dsh2210"
     },
     {
@@ -305,19 +305,19 @@
     {
       "code": "DSH2213",
       "severity": "error",
-      "message": "Expected a single value in a 1.x Graph declaration, found the array declarator '{0}'; move this code to a ....",
+      "message": "Expected a single value in a 1.x Graph declaration, found the array declarator '{0}'; move this code to a .dss file.",
       "docAnchor": "DSH2xxx.md#dsh2213"
     },
     {
       "code": "DSH2214",
       "severity": "error",
-      "message": "Expected an expression as a 1.x Graph initializer, found an initializer list; use a constructor such as 'fl...",
+      "message": "Expected an expression as a 1.x Graph initializer, found an initializer list; use a constructor such as 'float3(a, b, c)'.",
       "docAnchor": "DSH2xxx.md#dsh2214"
     },
     {
       "code": "DSH2215",
       "severity": "error",
-      "message": "Expected an initializer on the 1.x Graph variable '{0}' of type '{1}', found none, and 1.x had no zero valu...",
+      "message": "Expected an initializer on the 1.x Graph variable '{0}' of type '{1}', found none, and 1.x had no zero value for that type.",
       "docAnchor": "DSH2xxx.md#dsh2215"
     },
     {
@@ -353,13 +353,13 @@
     {
       "code": "DSH2222",
       "severity": "error",
-      "message": "Expected a decimal number in a 1.x Graph expression, found the hexadecimal literal '{0}', which 1.x read as...",
+      "message": "Expected a decimal number in a 1.x Graph expression, found the hexadecimal literal '{0}', which 1.x read as 0 followed by a name; move this code to a .dss file.",
       "docAnchor": "DSH2xxx.md#dsh2222"
     },
     {
       "code": "DSH2240",
       "severity": "error",
-      "message": "Expected a top-level Shader, ShaderFunction, ShaderLayer, ShaderLayerBlend, Function, GraphFunction, Namesp...",
+      "message": "Expected a top-level Shader, ShaderFunction, ShaderLayer, ShaderLayerBlend, Function, GraphFunction, Namespace, VirtualFunction or import, found {0}.",
       "docAnchor": "DSH2xxx.md#dsh2240"
     },
     {
@@ -407,14 +407,14 @@
     {
       "code": "DSH2248",
       "severity": "error",
-      "message": "Expected a 1.x block in a '.{0}' file, found {1}, which is 2.0 syntax; 2.0 declarations belong in a .dss fi...",
+      "message": "Expected a 1.x block in a '.{0}' file, found {1}, which is 2.0 syntax; 2.0 declarations belong in a .dss file or a .dsh header.",
       "docAnchor": "DSH2xxx.md#dsh2248",
       "summary_zh": "1.x 专属文件中出现了 2.0 语法（uniform / export / #pragma）；2.0 声明应放进 .dss 文件，或可容纳两种方言的 .dsh 头文件。"
     },
     {
       "code": "DSH2249",
       "severity": "error",
-      "message": "Expected only Function, GraphFunction, Namespace and VirtualFunction blocks in a '.dsh' header, found the a...",
+      "message": "Expected only Function, GraphFunction, Namespace and VirtualFunction blocks in a '.dsh' header, found the asset block '{0}', which belongs in a .dsm or .dsf file.",
       "docAnchor": "DSH2xxx.md#dsh2249",
       "summary_zh": ".dsh 头文件中出现了会生成资产的 1.x 块（Shader / ShaderFunction / 层）；头文件会被多方包含，资产块应移入独立的 .dsm / .dsf。"
     },
@@ -445,7 +445,7 @@
     {
       "code": "DSH2254",
       "severity": "error",
-      "message": "Expected a top-level Shader, ShaderFunction, ShaderLayer, ShaderLayerBlend, Function, GraphFunction, Namesp...",
+      "message": "Expected a top-level Shader, ShaderFunction, ShaderLayer, ShaderLayerBlend, Function, GraphFunction, Namespace or VirtualFunction block in this 1.x file, found none.",
       "docAnchor": "DSH2xxx.md#dsh2254"
     },
     {
@@ -475,7 +475,7 @@
     {
       "code": "DSH2259",
       "severity": "error",
-      "message": "Expected ShaderFunction, ShaderLayer and ShaderLayerBlend blocks in a '.dsf' file, found a Shader block, wh...",
+      "message": "Expected ShaderFunction, ShaderLayer and ShaderLayerBlend blocks in a '.dsf' file, found a Shader block, which belongs in a .dsm file.",
       "docAnchor": "DSH2xxx.md#dsh2259"
     },
     {
@@ -493,7 +493,7 @@
     {
       "code": "DSH2301",
       "severity": "error",
-      "message": "Expected a setting ('Key = Value;'), a 'read', 'write' or 'param' line or an 'hlsl' block in a pass block, ...",
+      "message": "Expected a setting ('Key = Value;'), a 'read', 'write' or 'param' line or an 'hlsl' block in a pass block, found {0}.",
       "docAnchor": "DSH2xxx.md#dsh2301"
     },
     {
@@ -517,7 +517,7 @@
     {
       "code": "DSH2305",
       "severity": "error",
-      "message": "'{0}.{1}': the one thing a buffer has after '.' is 'Previous', last frame's contents of a 'History = true' ...",
+      "message": "'{0}.{1}': the one thing a buffer has after '.' is 'Previous', last frame's contents of a 'History = true' buffer.",
       "docAnchor": "DSH2xxx.md#dsh2305"
     },
     {
@@ -559,7 +559,7 @@
     {
       "code": "DSH2312",
       "severity": "error",
-      "message": "The line '#{0}' cannot appear inside a pass block; a pass holds settings, 'read', 'write' and 'param' lines...",
+      "message": "The line '#{0}' cannot appear inside a pass block; a pass holds settings, 'read', 'write' and 'param' lines and an 'hlsl' block, where HLSL's own '#' lines go.",
       "docAnchor": "DSH2xxx.md#dsh2312"
     },
     {
@@ -583,7 +583,7 @@
     {
       "code": "DSH3201",
       "severity": "error",
-      "message": "Preprocessor directive '#{0}' reached the parser; only '#pragma' and '#include' belong here, and '#if' / '#...",
+      "message": "Preprocessor directive '#{0}' reached the parser; only '#pragma' and '#include' belong here, and '#if' / '#define' lines must be resolved by the preprocessor first.",
       "docAnchor": "DSH3xxx.md#dsh3201"
     },
     {
@@ -644,7 +644,7 @@
     {
       "code": "DSH3213",
       "severity": "error",
-      "message": "'{0}' cannot be combined with the keywords before it; a declaration is 'uniform', 'static const', 'static',...",
+      "message": "'{0}' cannot be combined with the keywords before it; a declaration is 'uniform', 'static const', 'static', 'const', 'extern' or 'export', not a mix.",
       "docAnchor": "DSH3xxx.md#dsh3213"
     },
     {
@@ -680,7 +680,7 @@
     {
       "code": "DSH3219",
       "severity": "warning",
-      "message": "'#pragma nogeneration' takes no arguments, and '{0}' was ignored: the file is still marked. Remove the line...",
+      "message": "'#pragma nogeneration' takes no arguments, and '{0}' was ignored: the file is still marked. Remove the line to have it built automatically again.",
       "docAnchor": "DSH3xxx.md#dsh3219"
     },
     {
@@ -698,7 +698,7 @@
     {
       "code": "DSH3222",
       "severity": "error",
-      "message": "Expected a 2.0 declaration, found the 1.x declaration '{0}'; 1.x declarations belong in a .dsh header or in...",
+      "message": "Expected a 2.0 declaration, found the 1.x declaration '{0}'; 1.x declarations belong in a .dsh header or in a .dsm or .dsf file.",
       "docAnchor": "DSH3xxx.md#dsh3222"
     },
     {
@@ -722,7 +722,7 @@
     {
       "code": "DSH3253",
       "severity": "error",
-      "message": "Expected a property type with a 2.0 spelling, found '{0}{1}', which has none; move this material to a .dss ...",
+      "message": "Expected a property type with a 2.0 spelling, found '{0}{1}', which has none; move this material to a .dss file and write the node with UE.Expression.",
       "docAnchor": "DSH3xxx.md#dsh3253"
     },
     {
@@ -794,7 +794,7 @@
     {
       "code": "DSH3265",
       "severity": "warning",
-      "message": "Expected 'true' or 'false' for 'ExposeToLibrary', found '{0}'; 1.x ignored the setting and so does this fro...",
+      "message": "Expected 'true' or 'false' for 'ExposeToLibrary', found '{0}'; 1.x ignored the setting and so does this front end.",
       "docAnchor": "DSH3xxx.md#dsh3265"
     },
     {
@@ -866,7 +866,7 @@
     {
       "code": "DSH3277",
       "severity": "warning",
-      "message": "The layer input '{0}' becomes the 'inout material' parameter named after the output '{1}', so the input pin...",
+      "message": "The layer input '{0}' becomes the 'inout material' parameter named after the output '{1}', so the input pin changes its name.",
       "docAnchor": "DSH3xxx.md#dsh3277"
     },
     {
@@ -914,31 +914,31 @@
     {
       "code": "DSH3310",
       "severity": "error",
-      "message": "'buffer {0}' declares a buffer of a Custom Pass pipeline, which only a '.dsp' file holds; move it into the ...",
+      "message": "'buffer {0}' declares a buffer of a Custom Pass pipeline, which only a '.dsp' file holds; move it into the pipeline's '.dsp'.",
       "docAnchor": "DSH3xxx.md#dsh3310"
     },
     {
       "code": "DSH3311",
       "severity": "error",
-      "message": "'#pragma pipeline' configures a Custom Pass pipeline and belongs in a '.dsp' file of its own, and this line...",
+      "message": "'#pragma pipeline' configures a Custom Pass pipeline and belongs in a '.dsp' file of its own, and this line is in '{0}'; move it, with the pipeline's buffers and passes, into a '.dsp'.",
       "docAnchor": "DSH3xxx.md#dsh3311"
     },
     {
       "code": "DSH3312",
       "severity": "error",
-      "message": "An 'hlsl' block at file scope is the HLSL of a Custom Pass pipeline, which only a '.dsp' file holds, and '{...",
+      "message": "An 'hlsl' block at file scope is the HLSL of a Custom Pass pipeline, which only a '.dsp' file holds, and '{0}' is not one; a pipeline cannot be included.",
       "docAnchor": "DSH3xxx.md#dsh3312"
     },
     {
       "code": "DSH3313",
       "severity": "error",
-      "message": "'#pragma pipeline' is written a second time, and one '.dsp' is one pipeline; the line {0} already configure...",
+      "message": "'#pragma pipeline' is written a second time, and one '.dsp' is one pipeline; the line {0} already configures it.",
       "docAnchor": "DSH3xxx.md#dsh3313"
     },
     {
       "code": "DSH3314",
       "severity": "error",
-      "message": "'#pragma material' configures a material, and a '.dsp' is configured by '#pragma pipeline(...)'; the materi...",
+      "message": "'#pragma material' configures a material, and a '.dsp' is configured by '#pragma pipeline(...)'; the material a pass draws with is a '.dss' of its own.",
       "docAnchor": "DSH3xxx.md#dsh3314"
     },
     {
@@ -950,7 +950,7 @@
     {
       "code": "DSH3316",
       "severity": "error",
-      "message": "'{0}' is a file-scope variable of a '.dsp', which is a 'uniform' (a parameter an activation may override) o...",
+      "message": "'{0}' is a file-scope variable of a '.dsp', which is a 'uniform' (a parameter an activation may override) or a 'static const' (a compile-time value).",
       "docAnchor": "DSH3xxx.md#dsh3316"
     },
     {
@@ -974,7 +974,7 @@
     {
       "code": "DSH4202",
       "severity": "error",
-      "message": "A string has no value in an expression; it is only ever the value of a reflected property, as in 'UE.Expres...",
+      "message": "A string has no value in an expression; it is only ever the value of a reflected property, as in 'UE.Expression(Class = \"...\")'.",
       "docAnchor": "DSH4xxx.md#dsh4202"
     },
     {
@@ -1022,13 +1022,13 @@
     {
       "code": "DSH4211",
       "severity": "error",
-      "message": "Including '{0}' from '{1}' closes a cycle; a header may not include itself, directly or through another hea...",
+      "message": "Including '{0}' from '{1}' closes a cycle; a header may not include itself, directly or through another header.",
       "docAnchor": "DSH4xxx.md#dsh4211"
     },
     {
       "code": "DSH4212",
       "severity": "error",
-      "message": "'{0}' cannot be read: this front end was started without an include resolver, so nothing a header declares ...",
+      "message": "'{0}' cannot be read: this front end was started without an include resolver, so nothing a header declares is visible.",
       "docAnchor": "DSH4xxx.md#dsh4212"
     },
     {
@@ -1124,7 +1124,7 @@
     {
       "code": "DSH4229",
       "severity": "error",
-      "message": "A 'uniform' is an input and a 'static const' is a constant; neither can be assigned to. Copy it into a loca...",
+      "message": "A 'uniform' is an input and a 'static const' is a constant; neither can be assigned to. Copy it into a local first.",
       "docAnchor": "DSH4xxx.md#dsh4229"
     },
     {
@@ -1160,7 +1160,7 @@
     {
       "code": "DSH4236",
       "severity": "error",
-      "message": "An 'in' parameter is a function input pin and cannot be written to; declare it 'out' or 'inout', or copy it...",
+      "message": "An 'in' parameter is a function input pin and cannot be written to; declare it 'out' or 'inout', or copy it into a local.",
       "docAnchor": "DSH4xxx.md#dsh4236"
     },
     {
@@ -1190,25 +1190,25 @@
     {
       "code": "DSH4241",
       "severity": "error",
-      "message": "A multi-dimensional array has no graph form; declare one dimension, or move the code into a '/// @custom' f...",
+      "message": "A multi-dimensional array has no graph form; declare one dimension, or move the code into a '/// @custom' function.",
       "docAnchor": "DSH4xxx.md#dsh4241"
     },
     {
       "code": "DSH4242",
       "severity": "error",
-      "message": "An array index must be a compile-time constant: the graph has no arrays, so every element is read at compil...",
+      "message": "An array index must be a compile-time constant: the graph has no arrays, so every element is read at compile time.",
       "docAnchor": "DSH4xxx.md#dsh4242"
     },
     {
       "code": "DSH4243",
       "severity": "error",
-      "message": "Both sides of this '/' are integers, and the material graph has no integer division; write 'float(a) / b' f...",
+      "message": "Both sides of this '/' are integers, and the material graph has no integer division; write 'float(a) / b' for the fraction, or 'floor(float(a) / b)' for the whole part.",
       "docAnchor": "DSH4xxx.md#dsh4243"
     },
     {
       "code": "DSH4244",
       "severity": "error",
-      "message": "A matrix row cannot be read: the graph has no matrices. Move the code into a '/// @custom' function, where ...",
+      "message": "A matrix row cannot be read: the graph has no matrices. Move the code into a '/// @custom' function, where the matrix is an input.",
       "docAnchor": "DSH4xxx.md#dsh4244"
     },
     {
@@ -1220,7 +1220,7 @@
     {
       "code": "DSH4246",
       "severity": "error",
-      "message": "The material graph has no hyperbolic node, so '{0}' cannot be lowered; write it in a '/// @custom' body, wh...",
+      "message": "The material graph has no hyperbolic node, so '{0}' cannot be lowered; write it in a '/// @custom' body, where the shader compiler has it.",
       "docAnchor": "DSH4xxx.md#dsh4246"
     },
     {
@@ -1256,7 +1256,7 @@
     {
       "code": "DSH4263",
       "severity": "error",
-      "message": "'discard' belongs in a material entry or a layer; a material function has no pixel of its own to drop. Writ...",
+      "message": "'discard' belongs in a material entry or a layer; a material function has no pixel of its own to drop. Write the mask into 'm.OpacityMask' instead.",
       "docAnchor": "DSH4xxx.md#dsh4263"
     },
     {
@@ -1304,7 +1304,7 @@
     {
       "code": "DSH4306",
       "severity": "error",
-      "message": "Node {0} does arithmetic on operand {1}, which is a {2}; the graph carries only float1 to float4, so a matr...",
+      "message": "Node {0} does arithmetic on operand {1}, which is a {2}; the graph carries only float1 to float4, so a matrix, a texture or a material cannot reach a math node.",
       "docAnchor": "DSH4xxx.md#dsh4306"
     },
     {
@@ -1394,13 +1394,13 @@
     {
       "code": "DSH4321",
       "severity": "error",
-      "message": "Product {0} has dedupe keys on {1} of its {2} nodes; the key is either computed for the whole graph or for ...",
+      "message": "Product {0} has dedupe keys on {1} of its {2} nodes; the key is either computed for the whole graph or for none of it.",
       "docAnchor": "DSH4xxx.md#dsh4321"
     },
     {
       "code": "DSH4322",
       "severity": "error",
-      "message": "Nodes %{0} and %{1} of product {2} have the same dedupe key, so the dedupe pass should have merged them int...",
+      "message": "Nodes %{0} and %{1} of product {2} have the same dedupe key, so the dedupe pass should have merged them into one.",
       "docAnchor": "DSH4xxx.md#dsh4322"
     },
     {
@@ -1436,13 +1436,13 @@
     {
       "code": "DSH4328",
       "severity": "warning",
-      "message": "Layout hint {0} of product {1} has kind '{2}'; a hint is spelled exactly 'Node' or 'Comment', so this one p...",
+      "message": "Layout hint {0} of product {1} has kind '{2}'; a hint is spelled exactly 'Node' or 'Comment', so this one places nothing.",
       "docAnchor": "DSH4xxx.md#dsh4328"
     },
     {
       "code": "DSH4329",
       "severity": "error",
-      "message": "Product {0} is a material instance, which assigns its parent's parameters and has no graph, and it carries ...",
+      "message": "Product {0} is a material instance, which assigns its parent's parameters and has no graph, and it carries {1} node(s), a sink or a function signature.",
       "docAnchor": "DSH4xxx.md#dsh4329"
     },
     {
@@ -1466,37 +1466,37 @@
     {
       "code": "DSH4333",
       "severity": "error",
-      "message": "Override '{0}' of product {1} names a parameter, and the parent schema the product carries has no such para...",
+      "message": "Override '{0}' of product {1} names a parameter, and the parent schema the product carries has no such parameter.",
       "docAnchor": "DSH4xxx.md#dsh4333"
     },
     {
       "code": "DSH4334",
       "severity": "error",
-      "message": "This module holds a material instance and {0} other product(s), and a material instance is the only product...",
+      "message": "This module holds a material instance and {0} other product(s), and a material instance is the only product of its file.",
       "docAnchor": "DSH4xxx.md#dsh4334"
     },
     {
       "code": "DSH4335",
       "severity": "error",
-      "message": "Material instance product {0} carries backend {1}, and an instance is a plain material instance with the de...",
+      "message": "Material instance product {0} carries backend {1}, and an instance is a plain material instance with the default backend.",
       "docAnchor": "DSH4xxx.md#dsh4335"
     },
     {
       "code": "DSH4350",
       "severity": "error",
-      "message": "The IR builder cannot read '{0}' here: the binder typed what it is read from as a material, but that did no...",
+      "message": "The IR builder cannot read '{0}' here: the binder typed what it is read from as a material, but that did not lower to one.",
       "docAnchor": "DSH4xxx.md#dsh4350"
     },
     {
       "code": "DSH4352",
       "severity": "error",
-      "message": "This module was bound without a builtin catalog, so no 'UE.*' call and no material attribute can be named; ...",
+      "message": "This module was bound without a builtin catalog, so no 'UE.*' call and no material attribute can be named; run the bind with a catalog, or pass one in FIRBuildOptions.",
       "docAnchor": "DSH4xxx.md#dsh4352"
     },
     {
       "code": "DSH4360",
       "severity": "error",
-      "message": "This loop runs a number of times the compiler cannot fix at {0} or fewer, and a material graph has no loops...",
+      "message": "This loop runs a number of times the compiler cannot fix at {0} or fewer, and a material graph has no loops; give it a constant trip count, or move it into a '/// @custom' function.",
       "docAnchor": "DSH4xxx.md#dsh4360"
     },
     {
@@ -1508,13 +1508,13 @@
     {
       "code": "DSH4362",
       "severity": "error",
-      "message": "'discard' has no material-graph form; set the material's OpacityMask to zero instead, or move the branch in...",
+      "message": "'discard' has no material-graph form; set the material's OpacityMask to zero instead, or move the branch into a '/// @custom' function.",
       "docAnchor": "DSH4xxx.md#dsh4362"
     },
     {
       "code": "DSH4363",
       "severity": "error",
-      "message": "'{0}' inside an 'if' cannot be unrolled, because both arms of the 'if' become nodes and only one of them ma...",
+      "message": "'{0}' inside an 'if' cannot be unrolled, because both arms of the 'if' become nodes and only one of them may leave the loop; move it to the top of the loop body, or write the loop in a '/// @custom' function.",
       "docAnchor": "DSH4xxx.md#dsh4363"
     },
     {
@@ -1532,7 +1532,7 @@
     {
       "code": "DSH4366",
       "severity": "error",
-      "message": "'{0}' is a constant texture, which is a TextureObject node, and this engine has no such material expression...",
+      "message": "'{0}' is a constant texture, which is a TextureObject node, and this engine has no such material expression; declare it 'uniform'.",
       "docAnchor": "DSH4xxx.md#dsh4366"
     },
     {
@@ -1550,7 +1550,7 @@
     {
       "code": "DSH4372",
       "severity": "error",
-      "message": "'{0}' is assigned in only one arm of this 'if' and has no value before it; assign it in both arms, or give ...",
+      "message": "'{0}' is assigned in only one arm of this 'if' and has no value before it; assign it in both arms, or give it a value before the 'if'.",
       "docAnchor": "DSH4xxx.md#dsh4372"
     },
     {
@@ -1568,19 +1568,19 @@
     {
       "code": "DSH4375",
       "severity": "error",
-      "message": "The two sides of this branch end with a different whole material, and DreamShader chooses between attribute...",
+      "message": "The two sides of this branch end with a different whole material, and DreamShader chooses between attribute values, not between whole materials; assign the attributes one at a time on both sides, or mix the two materials with UE.BlendMaterialAttributes.",
       "docAnchor": "DSH4xxx.md#dsh4375"
     },
     {
       "code": "DSH4376",
       "severity": "error",
-      "message": "'{0}' is read here, but nothing gives it a value on any path that reaches this line; assign it first, or gi...",
+      "message": "'{0}' is read here, but nothing gives it a value on any path that reaches this line; assign it first, or give it an initializer where it is declared.",
       "docAnchor": "DSH4xxx.md#dsh4376"
     },
     {
       "code": "DSH4377",
       "severity": "error",
-      "message": "'{0}' writes into the material held in an attribute, and an attribute takes one whole value, not a write to...",
+      "message": "'{0}' writes into the material held in an attribute, and an attribute takes one whole value, not a write to part of it; assign that attribute a whole material, or set the attribute on the material itself.",
       "docAnchor": "DSH4xxx.md#dsh4377"
     },
     {
@@ -1592,31 +1592,31 @@
     {
       "code": "DSH4379",
       "severity": "error",
-      "message": "A branch can only choose between numbers, bools and static Substrate values, and these are {0} objects, whi...",
+      "message": "A branch can only choose between numbers, bools and static Substrate values, and these are {0} objects, which no material graph node switches; sample each texture first and branch on the samples.",
       "docAnchor": "DSH4xxx.md#dsh4379"
     },
     {
       "code": "DSH4380",
       "severity": "warning",
-      "message": "This branch becomes a 'Substrate.Select', which parameter-blends its two inputs; they are a '{0}' and a '{1...",
+      "message": "This branch becomes a 'Substrate.Select', which parameter-blends its two inputs; they are a '{0}' and a '{1}', and the engine may refuse to blend unlike BSDFs.",
       "docAnchor": "DSH4xxx.md#dsh4380"
     },
     {
       "code": "DSH4381",
       "severity": "error",
-      "message": "'{0}' is converted by the node 'Substrate.{1}', and this engine has no such node; give the pins it feeds di...",
+      "message": "'{0}' is converted by the node 'Substrate.{1}', and this engine has no such node; give the pins it feeds directly.",
       "docAnchor": "DSH4xxx.md#dsh4381"
     },
     {
       "code": "DSH4382",
       "severity": "error",
-      "message": "This material drives FrontMaterial and says 'Substrate = Native', and Substrate is off in this project; the...",
+      "message": "This material drives FrontMaterial and says 'Substrate = Native', and Substrate is off in this project; the engine could not compile the asset. Turn Substrate on, or write 'Substrate = Bridge' and the legacy attributes.",
       "docAnchor": "DSH4xxx.md#dsh4382"
     },
     {
       "code": "DSH4383",
       "severity": "error",
-      "message": "'{0}' is not the Substrate value being built any more when a loop comes round to '{0}.{1}': an earlier trip...",
+      "message": "'{0}' is not the Substrate value being built any more when a loop comes round to '{0}.{1}': an earlier trip assigned it. Declare the value inside the loop, or finish it before the loop.",
       "docAnchor": "DSH4xxx.md#dsh4383"
     },
     {
@@ -1634,7 +1634,7 @@
     {
       "code": "DSH4401",
       "severity": "error",
-      "message": "A pass named '{0}' is already declared on line {1}; RDG events and stats are named after passes, so each na...",
+      "message": "A pass named '{0}' is already declared on line {1}; RDG events and stats are named after passes, so each name is used once.",
       "docAnchor": "DSH4xxx.md#dsh4401"
     },
     {
@@ -1664,7 +1664,7 @@
     {
       "code": "DSH4406",
       "severity": "error",
-      "message": "No material '{0}' was found: a bare name is the material a '.dss' under the same source root builds, an obj...",
+      "message": "No material '{0}' was found: a bare name is the material a '.dss' under the same source root builds, an object path any material or material instance.",
       "docAnchor": "DSH4xxx.md#dsh4406"
     },
     {
@@ -1676,7 +1676,7 @@
     {
       "code": "DSH4408",
       "severity": "error",
-      "message": "The shader file '{0}' does not exist; a path starting with '/' is a virtual shader path, and any other is r...",
+      "message": "The shader file '{0}' does not exist; a path starting with '/' is a virtual shader path, and any other is read from the folder of this '.dsp'.",
       "docAnchor": "DSH4xxx.md#dsh4408"
     },
     {
@@ -1688,25 +1688,25 @@
     {
       "code": "DSH4411",
       "severity": "error",
-      "message": "'{0}' in '{1}' has no '[numthreads(x, y, z)]' the compiler can read; write 'Threads = uint3(x, y, z)' in th...",
+      "message": "'{0}' in '{1}' has no '[numthreads(x, y, z)]' the compiler can read; write 'Threads = uint3(x, y, z)' in the pass.",
       "docAnchor": "DSH4xxx.md#dsh4411"
     },
     {
       "code": "DSH4412",
       "severity": "error",
-      "message": "'{0}' is not a pass layer of this project; the layers are the first {1} names of Project Settings > DreamPl...",
+      "message": "'{0}' is not a pass layer of this project; the layers are the first {1} names of Project Settings > DreamPlugin > DreamShader Custom Pass > Layer Names.",
       "docAnchor": "DSH4xxx.md#dsh4412"
     },
     {
       "code": "DSH4413",
       "severity": "error",
-      "message": "'Threads = uint3({0}, {1}, {2})' disagrees with '[numthreads({3}, {4}, {5})]' of '{6}', and the dispatch wo...",
+      "message": "'Threads = uint3({0}, {1}, {2})' disagrees with '[numthreads({3}, {4}, {5})]' of '{6}', and the dispatch would be sized for groups the shader does not have; leave 'Threads' out, or write the same numbers.",
       "docAnchor": "DSH4xxx.md#dsh4413"
     },
     {
       "code": "DSH4414",
       "severity": "error",
-      "message": "'DreamPassWeight' is the pipeline's weight in a view, which every pass can read as 'param P = DreamPassWeig...",
+      "message": "'DreamPassWeight' is the pipeline's weight in a view, which every pass can read as 'param P = DreamPassWeight'; it cannot be declared.",
       "docAnchor": "DSH4xxx.md#dsh4414"
     },
     {
@@ -1724,13 +1724,13 @@
     {
       "code": "DSH5201",
       "severity": "error",
-      "message": "This Custom node declares no output called '{0}'; its outputs are '{1}'. An output is declared by 'Addition...",
+      "message": "This Custom node declares no output called '{0}'; its outputs are '{1}'. An output is declared by 'AdditionalOutputs'.",
       "docAnchor": "DSH5xxx.md#dsh5201"
     },
     {
       "code": "DSH5202",
       "severity": "warning",
-      "message": "The builtin catalog is empty, so no 'UE.' expression and no material attribute can be resolved; export it w...",
+      "message": "The builtin catalog is empty, so no 'UE.' expression and no material attribute can be resolved; export it with 'dsc export-catalog'.",
       "docAnchor": "DSH5xxx.md#dsh5202"
     },
     {
@@ -1790,7 +1790,7 @@
     {
       "code": "DSH5219",
       "severity": "warning",
-      "message": "'{0}.{1}' leaves its required '{2}' pin unconnected; unless the node reads a default for it, the engine rep...",
+      "message": "'{0}.{1}' leaves its required '{2}' pin unconnected; unless the node reads a default for it, the engine reports it when the material compiles.",
       "docAnchor": "DSH5xxx.md#dsh5219"
     },
     {
@@ -1868,7 +1868,7 @@
     {
       "code": "DSH5256",
       "severity": "error",
-      "message": "Expected 'SampleTexture2D' to take exactly two positional arguments, a texture and coordinates, found {0} a...",
+      "message": "Expected 'SampleTexture2D' to take exactly two positional arguments, a texture and coordinates, found {0} argument(s).",
       "docAnchor": "DSH5xxx.md#dsh5256"
     },
     {
@@ -1880,7 +1880,7 @@
     {
       "code": "DSH5258",
       "severity": "error",
-      "message": "Expected the static switch '{0}' to be called with a 'True = ...' and a 'False = ...' input, found at most ...",
+      "message": "Expected the static switch '{0}' to be called with a 'True = ...' and a 'False = ...' input, found at most one of them.",
       "docAnchor": "DSH5xxx.md#dsh5258"
     },
     {
@@ -1922,19 +1922,19 @@
     {
       "code": "DSH5275",
       "severity": "warning",
-      "message": "'{0}' matches '{1}' only in case; a 1.x source is read ignoring case, so this is '{1}', and a '.dss' needs ...",
+      "message": "'{0}' matches '{1}' only in case; a 1.x source is read ignoring case, so this is '{1}', and a '.dss' needs the exact spelling.",
       "docAnchor": "DSH5xxx.md#dsh5275"
     },
     {
       "code": "DSH5276",
       "severity": "warning",
-      "message": "'{0}' matches the engine name '{1}' only in case; 1.x matched engine names ignoring case, so this is '{1}',...",
+      "message": "'{0}' matches the engine name '{1}' only in case; 1.x matched engine names ignoring case, so this is '{1}', and a '.dss' needs the exact spelling.",
       "docAnchor": "DSH5xxx.md#dsh5276"
     },
     {
       "code": "DSH5277",
       "severity": "warning",
-      "message": "'{0}' is the GLSL spelling of '{1}'; a 1.x source may use it and it is read as '{1}', and a '.dss' writes '...",
+      "message": "'{0}' is the GLSL spelling of '{1}'; a 1.x source may use it and it is read as '{1}', and a '.dss' writes '{1}'.",
       "docAnchor": "DSH5xxx.md#dsh5277",
       "summary_zh": "GLSL 拼写（mix / fract / mod / vec3 等）：1.x 源码可继续使用并按 HLSL 名读取，.dss 则必须写出 HLSL 名。"
     },
@@ -1947,7 +1947,7 @@
     {
       "code": "DSH5279",
       "severity": "warning",
-      "message": "'{0}.{1}' leaves its required '{2}' pin unconnected, which 1.x allowed and the engine reports when the mate...",
+      "message": "'{0}.{1}' leaves its required '{2}' pin unconnected, which 1.x allowed and the engine reports when the material compiles.",
       "docAnchor": "DSH5xxx.md#dsh5279"
     },
     {
@@ -1989,13 +1989,13 @@
     {
       "code": "DSH5286",
       "severity": "error",
-      "message": "'Pin[{0}] = ...' connects a node's input pin by its engine index, and only a 'UE.' or 'Substrate.' node cal...",
+      "message": "'Pin[{0}] = ...' connects a node's input pin by its engine index, and only a 'UE.' or 'Substrate.' node call has one; pass this argument by name or by position.",
       "docAnchor": "DSH5xxx.md#dsh5286"
     },
     {
       "code": "DSH5287",
       "severity": "info",
-      "message": "'{0}' has more than one output and is read as its first, '{1}', which is what 1.x did; a '.dss' names the o...",
+      "message": "'{0}' has more than one output and is read as its first, '{1}', which is what 1.x did; a '.dss' names the output.",
       "docAnchor": "DSH5xxx.md#dsh5287"
     },
     {
@@ -2007,19 +2007,19 @@
     {
       "code": "DSH5289",
       "severity": "info",
-      "message": "{0} expects {1}, and this is {2}: its leading components are taken, which is what 1.x did; a '.dss' writes ...",
+      "message": "{0} expects {1}, and this is {2}: its leading components are taken, which is what 1.x did; a '.dss' writes the swizzle.",
       "docAnchor": "DSH5xxx.md#dsh5289"
     },
     {
       "code": "DSH5290",
       "severity": "info",
-      "message": "The asset of this block and a function this file can call are both named '{0}', which 1.x kept apart; the b...",
+      "message": "The asset of this block and a function this file can call are both named '{0}', which 1.x kept apart; the block is declared as '{1}', and a '.dss' writes that name.",
       "docAnchor": "DSH5xxx.md#dsh5290"
     },
     {
       "code": "DSH5291",
       "severity": "info",
-      "message": "'{0}.{1}' lists no pin called '{2}'; it is connected by that name once the node exists, because a node may ...",
+      "message": "'{0}.{1}' lists no pin called '{2}'; it is connected by that name once the node exists, because a node may name its pins after its properties.",
       "docAnchor": "DSH5xxx.md#dsh5291"
     },
     {
@@ -2031,7 +2031,7 @@
     {
       "code": "DSH5293",
       "severity": "error",
-      "message": "A Substrate value has no compound assignment; write 'S = S + T' (Substrate.Add) or 'S = S * w' (Substrate.W...",
+      "message": "A Substrate value has no compound assignment; write 'S = S + T' (Substrate.Add) or 'S = S * w' (Substrate.Weight).",
       "docAnchor": "DSH5xxx.md#dsh5293"
     },
     {
@@ -2049,19 +2049,19 @@
     {
       "code": "DSH5296",
       "severity": "error",
-      "message": "'{0}.Thickness' is how deep 'Transmittance' is measured, and '{0}' was given no 'Transmittance' before this...",
+      "message": "'{0}.Thickness' is how deep 'Transmittance' is measured, and '{0}' was given no 'Transmittance' before this use.",
       "docAnchor": "DSH5xxx.md#dsh5296"
     },
     {
       "code": "DSH5297",
       "severity": "error",
-      "message": "'{0}' has been assigned a whole Substrate value since it was declared, and that value has no members; build...",
+      "message": "'{0}' has been assigned a whole Substrate value since it was declared, and that value has no members; build a new value, or write the members before the assignment.",
       "docAnchor": "DSH5xxx.md#dsh5297"
     },
     {
       "code": "DSH5298",
       "severity": "error",
-      "message": "A member of the Substrate value '{0}' cannot be written inside an 'if': that would be one node in two versi...",
+      "message": "A member of the Substrate value '{0}' cannot be written inside an 'if': that would be one node in two versions. Build two values and choose between them.",
       "docAnchor": "DSH5xxx.md#dsh5298"
     },
     {
@@ -2079,25 +2079,25 @@
     {
       "code": "DSH5301",
       "severity": "error",
-      "message": "Material '{0}' asks for the new material translator ('bEnableNewHLSLGenerator = true'), and uses {1} (line ...",
+      "message": "Material '{0}' asks for the new material translator ('bEnableNewHLSLGenerator = true'), and uses {1} (line {2}), which only the classic translator compiles; remove the setting.",
       "docAnchor": "DSH5xxx.md#dsh5301"
     },
     {
       "code": "DSH5302",
       "severity": "warning",
-      "message": "UE.DreamPassOutput does nothing in '{0}', a {1}: the engine compiles custom outputs from a material's own g...",
+      "message": "UE.DreamPassOutput does nothing in '{0}', a {1}: the engine compiles custom outputs from a material's own graph only, and only there does the node give the material its DreamPass shader tag. A material using '{0}' writes no pass outputs, and a mesh pass in 'Mode = Own' does not draw it; write UE.DreamPassOutput in the material itself.",
       "docAnchor": "DSH5xxx.md#dsh5302"
     },
     {
       "code": "DSH5303",
       "severity": "error",
-      "message": "Material '{0}' gets a second UE.DreamPassOutput node here (the first is on line {1}), and a material compil...",
+      "message": "Material '{0}' gets a second UE.DreamPassOutput node here (the first is on line {1}), and a material compiles one custom output of a class; write all four outputs in one call. A call inside a loop, or in a helper called twice, makes more than one node.",
       "docAnchor": "DSH5xxx.md#dsh5303"
     },
     {
       "code": "DSH5315",
       "severity": "error",
-      "message": "UE.DreamPassBuffer names no Pipeline: write the name of the '.dsp' (Pipeline = \"CP_Highlight\") or the pipel...",
+      "message": "UE.DreamPassBuffer names no Pipeline: write the name of the '.dsp' (Pipeline = \"CP_Highlight\") or the pipeline asset's path.",
       "docAnchor": "DSH5xxx.md#dsh5315"
     },
     {
@@ -2115,13 +2115,13 @@
     {
       "code": "DSH5318",
       "severity": "error",
-      "message": "The pipeline '{0}' names nothing: no pipeline asset exists at '{1}', and no .dsp under the source roots bui...",
+      "message": "The pipeline '{0}' names nothing: no pipeline asset exists at '{1}', and no .dsp under the source roots builds it.",
       "docAnchor": "DSH5xxx.md#dsh5318"
     },
     {
       "code": "DSH5319",
       "severity": "error",
-      "message": "The pipeline '{0}' comes from '{1}', which failed to compile, so the buffer this material reads cannot be c...",
+      "message": "The pipeline '{0}' comes from '{1}', which failed to compile, so the buffer this material reads cannot be checked. {2}",
       "docAnchor": "DSH5xxx.md#dsh5319"
     },
     {
@@ -2133,7 +2133,7 @@
     {
       "code": "DSH5321",
       "severity": "error",
-      "message": "(built at runtime)",
+      "message": "The node's own rule refuses the buffer -- in the words the material editor would use.",
       "docAnchor": "DSH5xxx.md#dsh5321"
     },
     {
@@ -2145,7 +2145,7 @@
     {
       "code": "DSH5323",
       "severity": "error",
-      "message": "Buffer '{1}' of the pipeline '{0}' is {2}, which a material cannot sample. Export a float or normalized buf...",
+      "message": "Buffer '{1}' of the pipeline '{0}' is {2}, which a material cannot sample. Export a float or normalized buffer instead.",
       "docAnchor": "DSH5xxx.md#dsh5323"
     },
     {
@@ -2157,7 +2157,7 @@
     {
       "code": "DSH5325",
       "severity": "error",
-      "message": "The pipeline '{0}' needs this material to be built -- it is one of its pass materials, or the material of a...",
+      "message": "The pipeline '{0}' needs this material to be built -- it is one of its pass materials, or the material of a pipeline that one needs -- so this material cannot read its exported buffer: the two can be built in no order. Inside its own pipeline a pass binds the buffer with 'read' -- a fullscreen material reads it as a UserSceneTexture input -- rather than the exported copy; a mesh pass's material cannot read its own pipeline's buffers.",
       "docAnchor": "DSH5xxx.md#dsh5325"
     },
     {
@@ -2175,7 +2175,7 @@
     {
       "code": "DSH6201",
       "severity": "error",
-      "message": "'{0}' is exported from a file whose entry is '{1}'; a file makes a material or it makes functions, not both...",
+      "message": "'{0}' is exported from a file whose entry is '{1}'; a file makes a material or it makes functions, not both. Move it to its own file, or drop 'export' to make it a helper.",
       "docAnchor": "DSH6xxx.md#dsh6201"
     },
     {
@@ -2199,7 +2199,7 @@
     {
       "code": "DSH6205",
       "severity": "error",
-      "message": "A '@layerblend' function is written 'export void {0}(material Base, material Top, ..., inout material Resul...",
+      "message": "A '@layerblend' function is written 'export void {0}(material Base, material Top, ..., inout material Result)': at least one 'material' input and a final 'inout material'.",
       "docAnchor": "DSH6xxx.md#dsh6205"
     },
     {
@@ -2223,31 +2223,31 @@
     {
       "code": "DSH6210",
       "severity": "error",
-      "message": "'{0}' is '@custom', so '{1}' becomes an input pin of a Custom node, and a Custom node cannot take a materia...",
+      "message": "'{0}' is '@custom', so '{1}' becomes an input pin of a Custom node, and a Custom node cannot take a material; pass the fields it needs instead.",
       "docAnchor": "DSH6xxx.md#dsh6210"
     },
     {
       "code": "DSH6211",
       "severity": "error",
-      "message": "'{0}' is an 'out' parameter of '{1}' but the body never assigns it, so a caller would read a value nothing ...",
+      "message": "'{0}' is an 'out' parameter of '{1}' but the body never assigns it, so a caller would read a value nothing produced. Assign it before the function returns, or remove the parameter.",
       "docAnchor": "DSH6xxx.md#dsh6211"
     },
     {
       "code": "DSH6220",
       "severity": "error",
-      "message": "'{0}' calls itself, and an inlined function has no stack to recurse on; rewrite it as a loop with a constan...",
+      "message": "'{0}' calls itself, and an inlined function has no stack to recurse on; rewrite it as a loop with a constant trip count, or as a '/// @custom' function.",
       "docAnchor": "DSH6xxx.md#dsh6220"
     },
     {
       "code": "DSH6221",
       "severity": "error",
-      "message": "Resolving the defaults of '{0}' would go {1} calls deep, past the limit of {2}; pass explicit values or fla...",
+      "message": "Resolving the defaults of '{0}' would go {1} calls deep, past the limit of {2}; pass explicit values or flatten the default call chain.",
       "docAnchor": "DSH6xxx.md#dsh6221"
     },
     {
       "code": "DSH6222",
       "severity": "error",
-      "message": "'{0}' is an '{1}' parameter of {2}, so the argument has to be something that can be assigned to; this expre...",
+      "message": "'{0}' is an '{1}' parameter of {2}, so the argument has to be something that can be assigned to; this expression cannot.",
       "docAnchor": "DSH6xxx.md#dsh6222"
     },
     {
@@ -2271,37 +2271,37 @@
     {
       "code": "DSH6251",
       "severity": "error",
-      "message": "'{0}' declares '{1}' as 'inout', which a custom node cannot carry; split it into an 'in' parameter and an '...",
+      "message": "'{0}' declares '{1}' as 'inout', which a custom node cannot carry; split it into an 'in' parameter and an 'out' parameter.",
       "docAnchor": "DSH6xxx.md#dsh6251"
     },
     {
       "code": "DSH6252",
       "severity": "error",
-      "message": "'{0}' takes the material '{1}' as an input; a custom node cannot accept material attributes on a pin, so re...",
+      "message": "'{0}' takes the material '{1}' as an input; a custom node cannot accept material attributes on a pin, so read the fields the body needs and pass them as floats.",
       "docAnchor": "DSH6xxx.md#dsh6252"
     },
     {
       "code": "DSH6253",
       "severity": "error",
-      "message": "'{0}' uses Substrate on '{1}'; a custom node has no Substrate pins, so build that part of the material out ...",
+      "message": "'{0}' uses Substrate on '{1}'; a custom node has no Substrate pins, so build that part of the material out of reflected Substrate nodes.",
       "docAnchor": "DSH6xxx.md#dsh6253"
     },
     {
       "code": "DSH6254",
       "severity": "error",
-      "message": "'{0}' returns a texture through '{1}'; a custom node output carries float1..4 or material attributes, never...",
+      "message": "'{0}' returns a texture through '{1}'; a custom node output carries float1..4 or material attributes, never a texture object.",
       "docAnchor": "DSH6xxx.md#dsh6254"
     },
     {
       "code": "DSH6255",
       "severity": "error",
-      "message": "'{0}' declares '{1}' twice in the HLSL it generates; a texture parameter also claims '{1}Sampler', which th...",
+      "message": "'{0}' declares '{1}' twice in the HLSL it generates; a texture parameter also claims '{1}Sampler', which the engine declares alongside it.",
       "docAnchor": "DSH6xxx.md#dsh6255"
     },
     {
       "code": "DSH6256",
       "severity": "error",
-      "message": "'{0}' returns void but its body uses 'return;'; a custom node always returns its first output, so give the ...",
+      "message": "'{0}' returns void but its body uses 'return;'; a custom node always returns its first output, so give the function a return type or restructure the body.",
       "docAnchor": "DSH6xxx.md#dsh6256"
     },
     {
@@ -2313,43 +2313,43 @@
     {
       "code": "DSH6258",
       "severity": "error",
-      "message": "'{0}' has an '#include' with an empty path; write the virtual shader path the header lives at, for example ...",
+      "message": "'{0}' has an '#include' with an empty path; write the virtual shader path the header lives at, for example \"/Engine/Private/Common.ush\".",
       "docAnchor": "DSH6xxx.md#dsh6258"
     },
     {
       "code": "DSH6259",
       "severity": "warning",
-      "message": "'{0}' differs from the function '{1}' only in case; HLSL is case-sensitive, so this call is left for the sh...",
+      "message": "'{0}' differs from the function '{1}' only in case; HLSL is case-sensitive, so this call is left for the shader compiler. Did you mean '{1}'?",
       "docAnchor": "DSH6xxx.md#dsh6259"
     },
     {
       "code": "DSH6260",
       "severity": "error",
-      "message": "The '@custom' functions {0} call each other in a cycle; HLSL has no recursion, so their bodies cannot be em...",
+      "message": "The '@custom' functions {0} call each other in a cycle; HLSL has no recursion, so their bodies cannot be embedded in a custom node.",
       "docAnchor": "DSH6xxx.md#dsh6260"
     },
     {
       "code": "DSH6261",
       "severity": "error",
-      "message": "'{0}' is not a '@custom' function and cannot be called from the HLSL body of '{1}'; a custom node sees no g...",
+      "message": "'{0}' is not a '@custom' function and cannot be called from the HLSL body of '{1}'; a custom node sees no graph values, so mark '{0}' '@custom' as well or move the call out of the body.",
       "docAnchor": "DSH6xxx.md#dsh6261"
     },
     {
       "code": "DSH6262",
       "severity": "error",
-      "message": "'{0}' takes {1} argument(s) but this call passes {2}; a call that carries a texture cannot be matched up by...",
+      "message": "'{0}' takes {1} argument(s) but this call passes {2}; a call that carries a texture cannot be matched up by position otherwise.",
       "docAnchor": "DSH6xxx.md#dsh6262"
     },
     {
       "code": "DSH6263",
       "severity": "error",
-      "message": "The texture argument for '{0}' of '{1}' has to be a plain texture name, because the sampler that goes with ...",
+      "message": "The texture argument for '{0}' of '{1}' has to be a plain texture name, because the sampler that goes with it is named after it.",
       "docAnchor": "DSH6xxx.md#dsh6263"
     },
     {
       "code": "DSH6264",
       "severity": "warning",
-      "message": "'{0}' is 'selfcontained', so the '@custom' function '{1}' it calls is not embedded in its node; the call is...",
+      "message": "'{0}' is 'selfcontained', so the '@custom' function '{1}' it calls is not embedded in its node; the call is left for the shader compiler to resolve out of this body's own includes.",
       "docAnchor": "DSH6xxx.md#dsh6264"
     },
     {
@@ -2361,7 +2361,7 @@
     {
       "code": "DSH6266",
       "severity": "error",
-      "message": "'{0}' returns nothing in the HLSL it becomes, so this call has no value to read; pass a variable for each o...",
+      "message": "'{0}' returns nothing in the HLSL it becomes, so this call has no value to read; pass a variable for each of its 'out' parameters and read those.",
       "docAnchor": "DSH6xxx.md#dsh6266"
     },
     {
@@ -2373,7 +2373,7 @@
     {
       "code": "DSH6301",
       "severity": "error",
-      "message": "Expected '[in\\|out] Type Name' in the parameter list of '{0}', found '{1}'.",
+      "message": "Expected '[in|out] Type Name' in the parameter list of '{0}', found '{1}'.",
       "docAnchor": "DSH6xxx.md#dsh6301"
     },
     {
@@ -2403,7 +2403,7 @@
     {
       "code": "DSH6306",
       "severity": "warning",
-      "message": "'Inline' is the old spelling of 'SelfContained', and both read the same: the function's node embeds the fun...",
+      "message": "'Inline' is the old spelling of 'SelfContained', and both read the same: the function's node embeds the functions it calls.",
       "docAnchor": "DSH6xxx.md#dsh6306"
     },
     {
@@ -2457,7 +2457,7 @@
     {
       "code": "DSH6316",
       "severity": "warning",
-      "message": "A 'Substrate.' call in the body of '{0}' is not lifted into a node, because no custom node input carries a ...",
+      "message": "A 'Substrate.' call in the body of '{0}' is not lifted into a node, because no custom node input carries a Substrate value; it reaches the shader compiler as text.",
       "docAnchor": "DSH6xxx.md#dsh6316"
     },
     {
@@ -2469,43 +2469,43 @@
     {
       "code": "DSH6325",
       "severity": "error",
-      "message": "'{0}' lifts a 'UE.' call out of its body that reads '{1}', which 1.x took from the caller's scope and 2.0 d...",
+      "message": "'{0}' lifts a 'UE.' call out of its body that reads '{1}', which 1.x took from the caller's scope and 2.0 does not; pass '{1}' to '{0}' as a parameter.",
       "docAnchor": "DSH6xxx.md#dsh6325"
     },
     {
       "code": "DSH6326",
       "severity": "error",
-      "message": "'{0}' lifts a 'UE.' call out of its body that reads '{1}', which is neither a parameter of '{0}' nor declar...",
+      "message": "'{0}' lifts a 'UE.' call out of its body that reads '{1}', which is neither a parameter of '{0}' nor declared at file scope.",
       "docAnchor": "DSH6xxx.md#dsh6326"
     },
     {
       "code": "DSH6327",
       "severity": "error",
-      "message": "'{0}' takes the 'UE.' calls lifted out of its body as inputs of its own custom node, so the HLSL body of '{...",
+      "message": "'{0}' takes the 'UE.' calls lifted out of its body as inputs of its own custom node, so the HLSL body of '{1}' cannot call it; call it from a graph body instead.",
       "docAnchor": "DSH6xxx.md#dsh6327"
     },
     {
       "code": "DSH6328",
       "severity": "error",
-      "message": "'{0}' lifts the call behind its input '{1}' out of a place its body does not have, so its custom node's cod...",
+      "message": "'{0}' lifts the call behind its input '{1}' out of a place its body does not have, so its custom node's code cannot be built.",
       "docAnchor": "DSH6xxx.md#dsh6328"
     },
     {
       "code": "DSH6329",
       "severity": "error",
-      "message": "'{0}' carries 'UE.' calls lifted out of its body, and only a '@custom' function with a verbatim body lifts ...",
+      "message": "'{0}' carries 'UE.' calls lifted out of its body, and only a '@custom' function with a verbatim body lifts calls into its node's inputs.",
       "docAnchor": "DSH6xxx.md#dsh6329"
     },
     {
       "code": "DSH6330",
       "severity": "error",
-      "message": "'{0}' reaches itself through the 'UE.' calls lifted out of its body, and each call makes a new custom node,...",
+      "message": "'{0}' reaches itself through the 'UE.' calls lifted out of its body, and each call makes a new custom node, so the graph would never end.",
       "docAnchor": "DSH6xxx.md#dsh6330"
     },
     {
       "code": "DSH6331",
       "severity": "warning",
-      "message": "'{0}' is not an attribute of a '{1}' block, and was ignored; the header takes Generate, Library and Descrip...",
+      "message": "'{0}' is not an attribute of a '{1}' block, and was ignored; the header takes Generate, Library and Description.",
       "docAnchor": "DSH6xxx.md#dsh6331"
     },
     {
@@ -2727,7 +2727,7 @@
     {
       "code": "DSH7201",
       "severity": "error",
-      "message": "'Backend' has no value; write 'Backend = Graph' or 'Backend = ThinCustom'. An empty value meant Graph in 1....",
+      "message": "'Backend' has no value; write 'Backend = Graph' or 'Backend = ThinCustom'. An empty value meant Graph in 1.x and means nothing now.",
       "docAnchor": "DSH7xxx.md#dsh7201"
     },
     {
@@ -2739,7 +2739,7 @@
     {
       "code": "DSH7203",
       "severity": "warning",
-      "message": "'#pragma material' configures a material, and this file has no 'export void Name(inout material m)' entry t...",
+      "message": "'#pragma material' configures a material, and this file has no 'export void Name(inout material m)' entry to configure.",
       "docAnchor": "DSH7xxx.md#dsh7203"
     },
     {
@@ -2757,19 +2757,19 @@
     {
       "code": "DSH7210",
       "severity": "error",
-      "message": "'{0}' is a compile-time constant, and this initializer is not one; a constant is built from literals and ot...",
+      "message": "'{0}' is a compile-time constant, and this initializer is not one; a constant is built from literals and other constants.",
       "docAnchor": "DSH7xxx.md#dsh7210"
     },
     {
       "code": "DSH7211",
       "severity": "error",
-      "message": "'{0}' is a file-scope variable with no storage class; write 'uniform' for a material parameter or 'static c...",
+      "message": "'{0}' is a file-scope variable with no storage class; write 'uniform' for a material parameter or 'static const' for a compile-time constant.",
       "docAnchor": "DSH7xxx.md#dsh7211"
     },
     {
       "code": "DSH7212",
       "severity": "error",
-      "message": "A file-scope variable of type {0} has no node; a 'uniform' or 'static const' must be numeric, bool, a textu...",
+      "message": "A file-scope variable of type {0} has no node; a 'uniform' or 'static const' must be numeric, bool, a texture or a sampler.",
       "docAnchor": "DSH7xxx.md#dsh7212"
     },
     {
@@ -2847,7 +2847,7 @@
     {
       "code": "DSH7228",
       "severity": "warning",
-      "message": "'@custom' on '{0}' did not make its body opaque; the directive has to sit in the '///' block directly above...",
+      "message": "'@custom' on '{0}' did not make its body opaque; the directive has to sit in the '///' block directly above the declaration.",
       "docAnchor": "DSH7xxx.md#dsh7228"
     },
     {
@@ -2877,37 +2877,37 @@
     {
       "code": "DSH7233",
       "severity": "warning",
-      "message": "A slider range ('@slider', or 'Slider(min, max)' in a 1.x property) is for a scalar parameter; this one is ...",
+      "message": "A slider range ('@slider', or 'Slider(min, max)' in a 1.x property) is for a scalar parameter; this one is '{0}', which has no slider, so the range is ignored.",
       "docAnchor": "DSH7xxx.md#dsh7233"
     },
     {
       "code": "DSH7234",
       "severity": "warning",
-      "message": "'{0}' asks to generate '{1}', and only a package's header generates material functions; this file is not in...",
+      "message": "'{0}' asks to generate '{1}', and only a package's header generates material functions; this file is not in one, so nothing is generated. Write an 'export' function (or a 1.x ShaderFunction) to make a material function of your own.",
       "docAnchor": "DSH7xxx.md#dsh7234"
     },
     {
       "code": "DSH7235",
       "severity": "warning",
-      "message": "'#pragma nogeneration' in '{0}' was ignored: it marks the file it is written in, a header builds nothing, a...",
+      "message": "'#pragma nogeneration' in '{0}' was ignored: it marks the file it is written in, a header builds nothing, and the files that include it are not marked by it. Write it in each of those files instead.",
       "docAnchor": "DSH7xxx.md#dsh7235"
     },
     {
       "code": "DSH7236",
       "severity": "warning",
-      "message": "A 'disable_warning' or 'disable_error' list names no code, and disables nothing; write the codes after it, ...",
+      "message": "A 'disable_warning' or 'disable_error' list names no code, and disables nothing; write the codes after it, such as 'DSH7224'.",
       "docAnchor": "DSH7xxx.md#dsh7236"
     },
     {
       "code": "DSH7250",
       "severity": "error",
-      "message": "A '.dsi' needs one '#pragma instance(Parent = \"...\")' naming the material it is an instance of, and this fi...",
+      "message": "A '.dsi' needs one '#pragma instance(Parent = \"...\")' naming the material it is an instance of, and this file has none.",
       "docAnchor": "DSH7xxx.md#dsh7250"
     },
     {
       "code": "DSH7251",
       "severity": "error",
-      "message": "'#pragma instance' is written a second time, and one '.dsi' is one material instance; the line {0} already ...",
+      "message": "'#pragma instance' is written a second time, and one '.dsi' is one material instance; the line {0} already declares it.",
       "docAnchor": "DSH7xxx.md#dsh7251"
     },
     {
@@ -2925,25 +2925,25 @@
     {
       "code": "DSH7254",
       "severity": "error",
-      "message": "A '.dsi' is configured by '#pragma instance', and '#pragma material' configures a material; write these key...",
+      "message": "A '.dsi' is configured by '#pragma instance', and '#pragma material' configures a material; write these keys in '#pragma instance(...)'.",
       "docAnchor": "DSH7xxx.md#dsh7254"
     },
     {
       "code": "DSH7255",
       "severity": "error",
-      "message": "'#pragma instance' declares a material instance and belongs in a '.dsi' file of its own, and this line is i...",
+      "message": "'#pragma instance' declares a material instance and belongs in a '.dsi' file of its own, and this line is in '{0}'; move it and its overrides into a '.dsi'.",
       "docAnchor": "DSH7xxx.md#dsh7255"
     },
     {
       "code": "DSH7256",
       "severity": "error",
-      "message": "'{0}' overrides a {1} parameter and needs the value it is set to, as 'uniform {2} {0} = ...;', and it has n...",
+      "message": "'{0}' overrides a {1} parameter and needs the value it is set to, as 'uniform {2} {0} = ...;', and it has no initializer.",
       "docAnchor": "DSH7xxx.md#dsh7256"
     },
     {
       "code": "DSH7257",
       "severity": "error",
-      "message": "'{0}' overrides a {1} parameter, which takes an asset rather than an HLSL value; write '/// @default /Game/...",
+      "message": "'{0}' overrides a {1} parameter, which takes an asset rather than an HLSL value; write '/// @default /Game/...' (or '/// @default None') above it instead of an initializer.",
       "docAnchor": "DSH7xxx.md#dsh7257"
     },
     {
@@ -2961,13 +2961,13 @@
     {
       "code": "DSH7260",
       "severity": "error",
-      "message": "'/// @static' on an instance override means a static switch ('uniform bool') or a static component mask ('u...",
+      "message": "'/// @static' on an instance override means a static switch ('uniform bool') or a static component mask ('uniform bool4'), and '{0}' is declared '{1}'.",
       "docAnchor": "DSH7xxx.md#dsh7260"
     },
     {
       "code": "DSH7261",
       "severity": "error",
-      "message": "'{0}' is overridden a second time, and one instance sets a parameter once; the override on line {1} already...",
+      "message": "'{0}' is overridden a second time, and one instance sets a parameter once; the override on line {1} already sets it.",
       "docAnchor": "DSH7xxx.md#dsh7261"
     },
     {
@@ -2979,7 +2979,7 @@
     {
       "code": "DSH7263",
       "severity": "info",
-      "message": "The parameters of the parent are not available here, so the names and types of these overrides are checked ...",
+      "message": "The parameters of the parent are not available here, so the names and types of these overrides are checked only for their shape; compile the parent first, or check the file in the editor.",
       "docAnchor": "DSH7xxx.md#dsh7263"
     },
     {
@@ -2991,7 +2991,7 @@
     {
       "code": "DSH7265",
       "severity": "error",
-      "message": "'{0}' is set to a value the compiler can fold, a literal or an expression over literals, and this initializ...",
+      "message": "'{0}' is set to a value the compiler can fold, a literal or an expression over literals, and this initializer is not one.",
       "docAnchor": "DSH7xxx.md#dsh7265"
     },
     {
@@ -3015,7 +3015,7 @@
     {
       "code": "DSH7269",
       "severity": "error",
-      "message": "'{0}' is an array, and an instance override assigns one parameter; override each element's parameter on its...",
+      "message": "'{0}' is an array, and an instance override assigns one parameter; override each element's parameter on its own.",
       "docAnchor": "DSH7xxx.md#dsh7269"
     },
     {
@@ -3039,7 +3039,7 @@
     {
       "code": "DSH7302",
       "severity": "error",
-      "message": "(built at runtime)",
+      "message": "A key of `#pragma pipeline` has a value it cannot take; the message says which:\n\n- `Order` is not a whole number, or is quoted.",
       "docAnchor": "DSH7xxx.md#dsh7302"
     },
     {
@@ -3075,7 +3075,7 @@
     {
       "code": "DSH7308",
       "severity": "error",
-      "message": "(built at runtime)",
+      "message": "A buffer key has a value it cannot take; the message says which.",
       "docAnchor": "DSH7xxx.md#dsh7308"
     },
     {
@@ -3105,19 +3105,19 @@
     {
       "code": "DSH7313",
       "severity": "error",
-      "message": "(built at runtime)",
+      "message": "A pass key has a value it cannot take; the message says which.",
       "docAnchor": "DSH7xxx.md#dsh7313"
     },
     {
       "code": "DSH7314",
       "severity": "error",
-      "message": "A filter joins its terms with '\\|' (either) and '&' (both), and nothing else.",
+      "message": "A filter joins its terms with '|' (either) and '&' (both), and nothing else.",
       "docAnchor": "DSH7xxx.md#dsh7314"
     },
     {
       "code": "DSH7315",
       "severity": "error",
-      "message": "Mesh pass '{0}' needs 'Filter = ...' to say which primitives it draws: 'Stencil(1)', 'Layer(Name)', 'List(N...",
+      "message": "Mesh pass '{0}' needs 'Filter = ...' to say which primitives it draws: 'Stencil(1)', 'Layer(Name)', 'List(Name)'.",
       "docAnchor": "DSH7xxx.md#dsh7315"
     },
     {
@@ -3153,19 +3153,19 @@
     {
       "code": "DSH7321",
       "severity": "error",
-      "message": "'{0}' is an integer format, which no pass can read or write yet: HLSL passes see float4 textures, and mater...",
+      "message": "'{0}' is an integer format, which no pass can read or write yet: HLSL passes see float4 textures, and materials and mesh passes write floats. Use 'R32F' or 'RG32F' (an id is exact up to 16777216).",
       "docAnchor": "DSH7xxx.md#dsh7321"
     },
     {
       "code": "DSH7322",
       "severity": "error",
-      "message": "'Enabled' is false, so this would never run, and a pipeline asset has no switch that is always off; drive i...",
+      "message": "'Enabled' is false, so this would never run, and a pipeline asset has no switch that is always off; drive it with a 'uniform bool', or comment the declaration out.",
       "docAnchor": "DSH7xxx.md#dsh7322"
     },
     {
       "code": "DSH7325",
       "severity": "error",
-      "message": "A fullscreen material pass needs the scene textures, which do not exist yet at {0}; run '{1}' at AfterBaseP...",
+      "message": "A fullscreen material pass needs the scene textures, which do not exist yet at {0}; run '{1}' at AfterBasePass or later.",
       "docAnchor": "DSH7xxx.md#dsh7325"
     },
     {
@@ -3177,25 +3177,25 @@
     {
       "code": "DSH7327",
       "severity": "error",
-      "message": "'CustomStencil' is the stencil half of the custom depth texture, which no pass can bind as a texture of its...",
+      "message": "'CustomStencil' is the stencil half of the custom depth texture, which no pass can bind as a texture of its own, and pass '{0}' {1} it; read it through the scene textures instead: a SceneTexture node in the material, CalcSceneCustomStencil in a '.usf'.",
       "docAnchor": "DSH7xxx.md#dsh7327"
     },
     {
       "code": "DSH7328",
       "severity": "error",
-      "message": "(built at runtime)",
+      "message": "A pass writes a built-in texture that cannot be written where it runs; the message says which:\n\n- `SceneColor` at `PostProcess.TranslucencyAfterDOF`, where the post-process chain carries the translucency and the scene colour is read-only;\n- `Translucency` anywhere but `PostProcess.TranslucencyAfterDOF`;\n- a texture that is the renderer's: `SceneDepth`, `CustomDepth` and `Velocity` anywhere, `GBufferA` to `GBufferF` anywhere but `AfterBasePass`, where the GBuffer is written in place.",
       "docAnchor": "DSH7xxx.md#dsh7328"
     },
     {
       "code": "DSH7329",
       "severity": "info",
-      "message": "'{0}' exists at AfterBasePass only when r.CustomDepth.Order draws custom depth before the base pass; where ...",
+      "message": "'{0}' exists at AfterBasePass only when r.CustomDepth.Order draws custom depth before the base pass; where it does not, pass '{1}' reads a cleared placeholder. From AfterOpaque on it always exists.",
       "docAnchor": "DSH7xxx.md#dsh7329"
     },
     {
       "code": "DSH7330",
       "severity": "error",
-      "message": "'Depth = Own({0})' tests against a depth of this pipeline's own, and '{0}' is a built-in texture; declare '...",
+      "message": "'Depth = Own({0})' tests against a depth of this pipeline's own, and '{0}' is a built-in texture; declare 'buffer MyDepth : Depth32;', or write 'Depth = TestScene'.",
       "docAnchor": "DSH7xxx.md#dsh7330"
     },
     {
@@ -3207,13 +3207,13 @@
     {
       "code": "DSH7332",
       "severity": "warning",
-      "message": "Pass '{0}' reads '{1}' before '{2}' writes it in the frame, so it reads the buffer's 'Clear' value; move th...",
+      "message": "Pass '{0}' reads '{1}' before '{2}' writes it in the frame, so it reads the buffer's 'Clear' value; move the reader after the writer, or read '{1}.Previous'.",
       "docAnchor": "DSH7xxx.md#dsh7332"
     },
     {
       "code": "DSH7333",
       "severity": "error",
-      "message": "Pass '{0}' reads and writes '{1}', and one pass cannot have one texture as its input and its output; write ...",
+      "message": "Pass '{0}' reads and writes '{1}', and one pass cannot have one texture as its input and its output; write another buffer, or read '{1}.Previous' of a 'History = true' buffer.",
       "docAnchor": "DSH7xxx.md#dsh7333"
     },
     {
@@ -3225,37 +3225,37 @@
     {
       "code": "DSH7335",
       "severity": "warning",
-      "message": "'{0}' reads the UserSceneTexture '{1}', and pass '{2}' binds nothing to it, so it samples black; add 'read ...",
+      "message": "'{0}' reads the UserSceneTexture '{1}', and pass '{2}' binds nothing to it, so it samples black; add 'read {1} = <Buffer>;'.",
       "docAnchor": "DSH7xxx.md#dsh7335"
     },
     {
       "code": "DSH7336",
       "severity": "error",
-      "message": "Fullscreen material pass '{0}' reads {1} buffers, and a post-process material has {2} input slots, shared w...",
+      "message": "Fullscreen material pass '{0}' reads {1} buffers, and a post-process material has {2} input slots, shared with its own SceneTexture nodes; split the pass in two, or write it with 'Shader =' (a '.usf' pass reads up to {3}).",
       "docAnchor": "DSH7xxx.md#dsh7336"
     },
     {
       "code": "DSH7337",
       "severity": "error",
-      "message": "'{0}' is a {1} material, and a fullscreen pass draws a Post Process one: '#pragma material(Domain = PostPro...",
+      "message": "'{0}' is a {1} material, and a fullscreen pass draws a Post Process one: '#pragma material(Domain = PostProcess)'.",
       "docAnchor": "DSH7xxx.md#dsh7337"
     },
     {
       "code": "DSH7338",
       "severity": "error",
-      "message": "Pass '{0}' writes a data buffer, and '{1}' scales what it reads and writes by the exposure; give it '#pragm...",
+      "message": "Pass '{0}' writes a data buffer, and '{1}' scales what it reads and writes by the exposure; give it '#pragma material(bDisablePreExposureScale = true)'.",
       "docAnchor": "DSH7xxx.md#dsh7338"
     },
     {
       "code": "DSH7339",
       "severity": "warning",
-      "message": "'{0}' is compiled for BlendableLocation {1}, and pass '{2}' runs it at {3}, {4} tonemapping, so its colours...",
+      "message": "'{0}' is compiled for BlendableLocation {1}, and pass '{2}' runs it at {3}, {4} tonemapping, so its colours are in another space than it expects; use {5}.",
       "docAnchor": "DSH7xxx.md#dsh7339"
     },
     {
       "code": "DSH7340",
       "severity": "error",
-      "message": "'{0}' has no UE.DreamPassOutput in its graph, so a mesh pass has nothing to write; add 'UE.DreamPassOutput(...",
+      "message": "'{0}' has no UE.DreamPassOutput in its graph, so a mesh pass has nothing to write; add 'UE.DreamPassOutput(Output0 = ...);' to the material.",
       "docAnchor": "DSH7xxx.md#dsh7340"
     },
     {
@@ -3267,13 +3267,13 @@
     {
       "code": "DSH7342",
       "severity": "error",
-      "message": "Mesh pass '{0}' draws {1} primitives, and '{2}' is not compiled for them; give the material its usage flag ...",
+      "message": "Mesh pass '{0}' draws {1} primitives, and '{2}' is not compiled for them; give the material its usage flag ('#pragma material({3} = true)' in its '.dss'), or leave {1} out of 'Usage'.",
       "docAnchor": "DSH7xxx.md#dsh7342"
     },
     {
       "code": "DSH7343",
       "severity": "error",
-      "message": "Mesh pass '{0}' writes '{1}', a texture of the scene, together with '{2}', a buffer of the pipeline. A mesh...",
+      "message": "Mesh pass '{0}' writes '{1}', a texture of the scene, together with '{2}', a buffer of the pipeline. A mesh pass draws all its targets through one viewport, so they have to be one size holding the view at one place; the scene's textures are usually larger than the view they hold (rounded up, and in the editor grown to the largest view so far) while a buffer is the view's size, and the runtime skips the pass whenever the two differ. Write them in two mesh passes.",
       "docAnchor": "DSH7xxx.md#dsh7343"
     },
     {
@@ -3285,55 +3285,55 @@
     {
       "code": "DSH7345",
       "severity": "error",
-      "message": "'{0}' asks for the new material translator, which UE.DreamPassOutput does not support; remove 'bEnableNewHL...",
+      "message": "'{0}' asks for the new material translator, which UE.DreamPassOutput does not support; remove 'bEnableNewHLSLGenerator' from it.",
       "docAnchor": "DSH7xxx.md#dsh7345"
     },
     {
       "code": "DSH7346",
       "severity": "error",
-      "message": "Fullscreen pass '{0}' reads {1} and writes {2} buffers, and the pixel slot a '.usf' pass runs in has {3} in...",
+      "message": "Fullscreen pass '{0}' reads {1} and writes {2} buffers, and the pixel slot a '.usf' pass runs in has {3} inputs and {4} outputs.",
       "docAnchor": "DSH7xxx.md#dsh7346"
     },
     {
       "code": "DSH7347",
       "severity": "error",
-      "message": "'{0}' is a {1}, and the parameter block of a shader slot holds numbers only, so no texture parameter reache...",
+      "message": "'{0}' is a {1}, and the parameter block of a shader slot holds numbers only, so no texture parameter reaches a '.usf' pass. A material takes one through 'param': draw this pass with a material ('Material = ...'), or let a fullscreen material pass that takes the texture by 'param' write it into a buffer this pass reads.",
       "docAnchor": "DSH7xxx.md#dsh7347"
     },
     {
       "code": "DSH7350",
       "severity": "error",
-      "message": "Pass '{0}' writes scene colour, which is {1} at {2}, and '{3}' with it, which is {4}; targets drawn togethe...",
+      "message": "Pass '{0}' writes scene colour, which is {1} at {2}, and '{3}' with it, which is {4}; targets drawn together have one size.",
       "docAnchor": "DSH7xxx.md#dsh7350"
     },
     {
       "code": "DSH7351",
       "severity": "error",
-      "message": "Pass '{0}' replaces the tonemapper, and so does '{1}'; one view runs one tonemapper, so a pipeline replaces...",
+      "message": "Pass '{0}' replaces the tonemapper, and so does '{1}'; one view runs one tonemapper, so a pipeline replaces it at most once.",
       "docAnchor": "DSH7xxx.md#dsh7351"
     },
     {
       "code": "DSH7352",
       "severity": "error",
-      "message": "A 'param' is a parameter of the pipeline (times a number, plus a number), 'DreamPassWeight' (the same), or ...",
+      "message": "A 'param' is a parameter of the pipeline (times a number, plus a number), 'DreamPassWeight' (the same), or a value the compiler can fold, and this is none of them.",
       "docAnchor": "DSH7xxx.md#dsh7352"
     },
     {
       "code": "DSH7353",
       "severity": "error",
-      "message": "What scales or offsets a parameter in a 'param' is one number the compiler can fold; a vector, or a value k...",
+      "message": "What scales or offsets a parameter in a 'param' is one number the compiler can fold; a vector, or a value known only at run time, has no place in the asset's 'Source * a + b'.",
       "docAnchor": "DSH7xxx.md#dsh7353"
     },
     {
       "code": "DSH7354",
       "severity": "info",
-      "message": "Buffer '{0}' is exported and last written at {1}: opaque and translucent materials that sample it see the p...",
+      "message": "Buffer '{0}' is exported and last written at {1}: opaque and translucent materials that sample it see the previous frame's contents, UI sees this frame's.",
       "docAnchor": "DSH7xxx.md#dsh7354"
     },
     {
       "code": "DSH7355",
       "severity": "error",
-      "message": "Buffer '{0}' is exported, and an exported buffer becomes a render target asset that materials sample, which...",
+      "message": "Buffer '{0}' is exported, and an exported buffer becomes a render target asset that materials sample, which a '{1}' buffer cannot be; export a float format.",
       "docAnchor": "DSH7xxx.md#dsh7355"
     },
     {
@@ -3345,7 +3345,7 @@
     {
       "code": "DSH7357",
       "severity": "warning",
-      "message": "No pass reads buffer '{0}' and it is not exported, so writing it is wasted work; read it, export it, or rem...",
+      "message": "No pass reads buffer '{0}' and it is not exported, so writing it is wasted work; read it, export it, or remove it.",
       "docAnchor": "DSH7xxx.md#dsh7357"
     },
     {
@@ -3357,7 +3357,7 @@
     {
       "code": "DSH7360",
       "severity": "info",
-      "message": "The materials, shader files and pass layers this pipeline names are not available here, so they were taken ...",
+      "message": "The materials, shader files and pass layers this pipeline names are not available here, so they were taken as written and the checks that need them were skipped; compile the pipeline in the editor to have them checked.",
       "docAnchor": "DSH7xxx.md#dsh7360"
     },
     {
@@ -3369,43 +3369,43 @@
     {
       "code": "DSH7362",
       "severity": "error",
-      "message": "This file already has an 'hlsl' block, on line {0}, and a '.dsp' has one: write every shared function and e...",
+      "message": "This file already has an 'hlsl' block, on line {0}, and a '.dsp' has one: write every shared function and entry in it.",
       "docAnchor": "DSH7xxx.md#dsh7362"
     },
     {
       "code": "DSH7364",
       "severity": "error",
-      "message": "Pass '{0}' runs the shader file '{1}' and holds an 'hlsl' block as well, and the code of a pass is in one p...",
+      "message": "Pass '{0}' runs the shader file '{1}' and holds an 'hlsl' block as well, and the code of a pass is in one place: remove 'Shader' to run the block, or the block to run the file.",
       "docAnchor": "DSH7xxx.md#dsh7364"
     },
     {
       "code": "DSH7365",
       "severity": "error",
-      "message": "The 'hlsl' block of pass '{0}' holds the statements of its entry, whose function the compiler writes, so 'E...",
+      "message": "The 'hlsl' block of pass '{0}' holds the statements of its entry, whose function the compiler writes, so 'Entry' has no function to name; remove it, or write whole functions in the block: '{1}'.",
       "docAnchor": "DSH7xxx.md#dsh7365"
     },
     {
       "code": "DSH7366",
       "severity": "error",
-      "message": "'#include' cannot stand among the statements of a function, and the 'hlsl' block of pass '{0}' holds the st...",
+      "message": "'#include' cannot stand among the statements of a function, and the 'hlsl' block of pass '{0}' holds the statements of its entry; include the file in the file's 'hlsl' block, or write whole functions in the pass's block.",
       "docAnchor": "DSH7xxx.md#dsh7366"
     },
     {
       "code": "DSH7367",
       "severity": "error",
-      "message": "'{0}' is a name of pass '{1}', and its 'hlsl' block holds the statements of a function the compiler writes,...",
+      "message": "'{0}' is a name of pass '{1}', and its 'hlsl' block holds the statements of a function the compiler writes, which names its own values {2}; rename the binding.",
       "docAnchor": "DSH7xxx.md#dsh7367"
     },
     {
       "code": "DSH7368",
       "severity": "error",
-      "message": "'{0}' is in the shared code of the file's 'hlsl' block, and is the entry of pass '{1}' as well, which the p...",
+      "message": "'{0}' is in the shared code of the file's 'hlsl' block, and is the entry of pass '{1}' as well, which the pass's slot renames to the slot's entry point with a #define; the shared code is compiled into that slot, after it. Rename it in the block.",
       "docAnchor": "DSH7xxx.md#dsh7368"
     },
     {
       "code": "DSH7369",
       "severity": "error",
-      "message": "'{0}' is the entry of pass '{1}' in the file's 'hlsl' block, and is called here; an entry is compiled only ...",
+      "message": "'{0}' is the entry of pass '{1}' in the file's 'hlsl' block, and is called here; an entry is compiled only into the slots of the passes that name it, so nothing else can call it. Move what it shares into a function of its own in the block, and call that.",
       "docAnchor": "DSH7xxx.md#dsh7369"
     },
     {
@@ -3495,7 +3495,7 @@
     {
       "code": "DSH8101",
       "severity": "error",
-      "message": "Asset '%s' is open in an asset editor, so it was NOT rebuilt. An open editor works on its own copy of the a...",
+      "message": "Asset '%s' is open in an asset editor, so it was NOT rebuilt. An open editor works on its own copy of the asset and writes that copy back when you press Apply or Save,",
       "docAnchor": "DSH8xxx.md#dsh8101"
     },
     {
@@ -3507,7 +3507,7 @@
     {
       "code": "DSH8103",
       "severity": "error",
-      "message": "Asset '%s' already exists and was not generated by DreamShader. Rename your shader or move/delete the exist...",
+      "message": "Asset '%s' already exists and was not generated by DreamShader. Rename your shader or move/delete the existing asset before regenerating.",
       "docAnchor": "DSH8xxx.md#dsh8103"
     },
     {
@@ -3525,13 +3525,13 @@
     {
       "code": "DSH8106",
       "severity": "error",
-      "message": "Asset '%s' already exists and is not a DreamShader instance material. Delete it (or remove Backend=\"Instanc...",
+      "message": "Asset '%s' already exists and is not a DreamShader instance material. Delete it (or remove Backend=\"Instance\") before switching backends.",
       "docAnchor": "DSH8xxx.md#dsh8106"
     },
     {
       "code": "DSH8107",
       "severity": "error",
-      "message": "Asset '%s' already exists and was not generated by DreamShader. Rename your shader or move/delete the exist...",
+      "message": "Asset '%s' already exists and was not generated by DreamShader. Rename your shader or move/delete the existing asset before regenerating.",
       "docAnchor": "DSH8xxx.md#dsh8107"
     },
     {
@@ -3549,7 +3549,7 @@
     {
       "code": "DSH8110",
       "severity": "error",
-      "message": "Asset '%s' already exists as '%s', but %s generation requires '%s'. Delete or move the existing asset and r...",
+      "message": "Asset '%s' already exists as '%s', but %s generation requires '%s'. Delete or move the existing asset and regenerate it.",
       "docAnchor": "DSH8xxx.md#dsh8110"
     },
     {
@@ -3561,7 +3561,7 @@
     {
       "code": "DSH8112",
       "severity": "error",
-      "message": "Asset '%s' already exists and was not generated by DreamShader. Rename your function or move/delete the exi...",
+      "message": "Asset '%s' already exists and was not generated by DreamShader. Rename your function or move/delete the existing asset before regenerating.",
       "docAnchor": "DSH8xxx.md#dsh8112"
     },
     {
@@ -3579,7 +3579,7 @@
     {
       "code": "DSH8115",
       "severity": "error",
-      "message": "Asset '%s' was edited by hand since DreamShader generated it from '%s', so it was NOT rebuilt (rebuilding w...",
+      "message": "Asset '%s' was edited by hand since DreamShader generated it from '%s', so it was NOT rebuilt (rebuilding would destroy those edits). %s",
       "docAnchor": "DSH8xxx.md#dsh8115"
     },
     {
@@ -3669,7 +3669,7 @@
     {
       "code": "DSH8130",
       "severity": "error",
-      "message": "Asset Path(...) expects either 1 argument (/Game/... path) or 2 arguments (Game\\|Engine\\|Plugin.PluginName, a...",
+      "message": "Asset Path(...) expects either 1 argument (/Game/... path) or 2 arguments (Game|Engine|Plugin.PluginName, asset path).",
       "docAnchor": "DSH8xxx.md#dsh8130"
     },
     {
@@ -3687,13 +3687,13 @@
     {
       "code": "DSH8133",
       "severity": "error",
-      "message": "DSH8133: '{0}' is built from '{1}', a file of an installed package, which the package's installer replaces ...",
+      "message": "DSH8133: '{0}' is built from '{1}', a file of an installed package, which the package's installer replaces on every update; anything adopted into it would be lost then. Use Revert to Source to undo the edit, or Detach to keep the asset as it is.",
       "docAnchor": "DSH8xxx.md#dsh8133"
     },
     {
       "code": "DSH8149",
       "severity": "error",
-      "message": "DSH8149: '{0}' uses conditional compilation, and '{1}' holds only the branch that was taken -- adopting it ...",
+      "message": "DSH8149: '{0}' uses conditional compilation, and '{1}' holds only the branch that was taken -- adopting it would write that one branch back over the file and delete the rest. Move the change into the matching branch of the source by hand, or use DreamShader > Detach first if this asset should stop being generated from it.",
       "docAnchor": "DSH8xxx.md#dsh8149"
     },
     {
@@ -3801,13 +3801,13 @@
     {
       "code": "DSH8216",
       "severity": "error",
-      "message": "BreakMaterialAttributes does not publish the attribute '{0}', so it cannot be read from a material that cam...",
+      "message": "BreakMaterialAttributes does not publish the attribute '{0}', so it cannot be read from a material that came through a pin.",
       "docAnchor": "DSH8xxx.md#dsh8216"
     },
     {
       "code": "DSH8217",
       "severity": "error",
-      "message": "This material has no input for the attribute '{0}'; check the material domain and shading model the file as...",
+      "message": "This material has no input for the attribute '{0}'; check the material domain and shading model the file asks for.",
       "docAnchor": "DSH8xxx.md#dsh8217"
     },
     {
@@ -3837,7 +3837,7 @@
     {
       "code": "DSH8222",
       "severity": "error",
-      "message": "This call targets product {0} of the same file, but that product has not been emitted yet; the pipeline mus...",
+      "message": "This call targets product {0} of the same file, but that product has not been emitted yet; the pipeline must compile products in dependency order.",
       "docAnchor": "DSH8xxx.md#dsh8222"
     },
     {
@@ -3873,7 +3873,7 @@
     {
       "code": "DSH8228",
       "severity": "error",
-      "message": "'{0}' is not a material function input type; write one of Scalar, Vector2, Vector3, Vector4, Texture2D, Tex...",
+      "message": "'{0}' is not a material function input type; write one of Scalar, Vector2, Vector3, Vector4, Texture2D, TextureCube, Texture2DArray, VolumeTexture, StaticBool, Bool, MaterialAttributes or Substrate.",
       "docAnchor": "DSH8xxx.md#dsh8228"
     },
     {
@@ -3897,7 +3897,7 @@
     {
       "code": "DSH8233",
       "severity": "error",
-      "message": "This graph carries a MaterialSink, which only a material product has; a material function drives FunctionOu...",
+      "message": "This graph carries a MaterialSink, which only a material product has; a material function drives FunctionOutput nodes instead.",
       "docAnchor": "DSH8xxx.md#dsh8233"
     },
     {
@@ -3909,7 +3909,7 @@
     {
       "code": "DSH8235",
       "severity": "error",
-      "message": "'{0}' is not a sampler type; write one of the EMaterialSamplerType names, such as Color, Normal or LinearCo...",
+      "message": "'{0}' is not a sampler type; write one of the EMaterialSamplerType names, such as Color, Normal or LinearColor.",
       "docAnchor": "DSH8xxx.md#dsh8235"
     },
     {
@@ -3927,13 +3927,13 @@
     {
       "code": "DSH8241",
       "severity": "error",
-      "message": "Asset '%s' already exists as a '%s'; a .dsi builds a plain MaterialInstanceConstant. Rename the instance fi...",
+      "message": "Asset '%s' already exists as a '%s'; a .dsi builds a plain MaterialInstanceConstant. Rename the instance file or move the existing asset.",
       "docAnchor": "DSH8xxx.md#dsh8241"
     },
     {
       "code": "DSH8242",
       "severity": "error",
-      "message": "Asset '%s' already exists and was not generated by DreamShader. Rename the instance file or move/delete the...",
+      "message": "Asset '%s' already exists and was not generated by DreamShader. Rename the instance file or move/delete the existing asset before building it.",
       "docAnchor": "DSH8xxx.md#dsh8242"
     },
     {
@@ -3957,25 +3957,25 @@
     {
       "code": "DSH8246",
       "severity": "error",
-      "message": "The parent asset '{0}' has no parameter {1} of the kind this instance overrides; the asset is older than it...",
+      "message": "The parent asset '{0}' has no parameter {1} of the kind this instance overrides; the asset is older than its source. Compile the parent source first.",
       "docAnchor": "DSH8xxx.md#dsh8246"
     },
     {
       "code": "DSH8247",
       "severity": "error",
-      "message": "The engine dropped '{0}' as the parent of '{1}' while applying the static overrides; that parent does not a...",
+      "message": "The engine dropped '{0}' as the parent of '{1}' while applying the static overrides; that parent does not allow them.",
       "docAnchor": "DSH8xxx.md#dsh8247"
     },
     {
       "code": "DSH8248",
       "severity": "error",
-      "message": "The parent '{0}' exists only in memory and no DreamShader source builds it, so '{1}' cannot be saved agains...",
+      "message": "The parent '{0}' exists only in memory and no DreamShader source builds it, so '{1}' cannot be saved against it; save the parent first.",
       "docAnchor": "DSH8xxx.md#dsh8248"
     },
     {
       "code": "DSH8249",
       "severity": "error",
-      "message": "'{0}' is not an instance key; a key is a material property an instance can override, such as BlendMode, Two...",
+      "message": "'{0}' is not an instance key; a key is a material property an instance can override, such as BlendMode, TwoSided, OpacityMaskClipValue or PhysMaterial.",
       "docAnchor": "DSH8xxx.md#dsh8249"
     },
     {
@@ -4017,7 +4017,7 @@
     {
       "code": "DSH8261",
       "severity": "error",
-      "message": "No material or instance named '{0}' is built by a source under '{1}'; write the parent's asset path, or che...",
+      "message": "No material or instance named '{0}' is built by a source under '{1}'; write the parent's asset path, or check the name.",
       "docAnchor": "DSH8xxx.md#dsh8261"
     },
     {
@@ -4041,7 +4041,7 @@
     {
       "code": "DSH8265",
       "severity": "error",
-      "message": "The Parent chain above '{0}' is more than {1} instances deep; a chain that long is almost always a mistake ...",
+      "message": "The Parent chain above '{0}' is more than {1} instances deep; a chain that long is almost always a mistake in a Parent key.",
       "docAnchor": "DSH8xxx.md#dsh8265"
     },
     {
@@ -4089,13 +4089,13 @@
     {
       "code": "DSH8278",
       "severity": "warning",
-      "message": "'{0}' has never been built: '{1}' marks it NoGeneration, so only a compile that names the file builds it, a...",
+      "message": "'{0}' has never been built: '{1}' marks it NoGeneration, so only a compile that names the file builds it, and none has. Compile '{1}' by name once: Compile in the Material Content Browser, or `compile -Source`.",
       "docAnchor": "DSH8xxx.md#dsh8278"
     },
     {
       "code": "DSH8279",
       "severity": "error",
-      "message": "The parent '{0}' comes from '{1}', which marks it NoGeneration, and it has never been built, so there is no...",
+      "message": "The parent '{0}' comes from '{1}', which marks it NoGeneration, and it has never been built, so there is nothing to build this instance against. Compile '{1}' by name once: Compile in the Material Content Browser, or `compile -Source`.",
       "docAnchor": "DSH8xxx.md#dsh8279"
     },
     {
@@ -4137,13 +4137,13 @@
     {
       "code": "DSH8296",
       "severity": "error",
-      "message": "'{0}' is not a source the compiler builds on its own; it builds '.dss', '.dsi', '.dsp', '.dsm' and '.dsf' f...",
+      "message": "'{0}' is not a source the compiler builds on its own; it builds '.dss', '.dsi', '.dsp', '.dsm' and '.dsf' files, and a '.dsh' header only through the source that includes it, unless it is a package's asset header.",
       "docAnchor": "DSH8xxx.md#dsh8296"
     },
     {
       "code": "DSH8297",
       "severity": "error",
-      "message": "The builtin expression catalog came back empty, so nothing that names a 'UE.*' node can be bound. Reflectio...",
+      "message": "The builtin expression catalog came back empty, so nothing that names a 'UE.*' node can be bound. Reflection found no UMaterialExpression classes, which normally means the Engine module is not loaded.",
       "docAnchor": "DSH8xxx.md#dsh8297"
     },
     {
@@ -4155,13 +4155,13 @@
     {
       "code": "DSH8299",
       "severity": "error",
-      "message": "The exported functions {0} call one another in a cycle, so there is no order in which they can be built; an...",
+      "message": "The exported functions {0} call one another in a cycle, so there is no order in which they can be built; an exported function may call another only in one direction.",
       "docAnchor": "DSH8xxx.md#dsh8299"
     },
     {
       "code": "DSH8300",
       "severity": "error",
-      "message": "'{0}' is a Custom Pass pipeline, which needs Unreal Engine 5.8 or later; this engine has the DreamShaderPas...",
+      "message": "'{0}' is a Custom Pass pipeline, which needs Unreal Engine 5.8 or later; this engine has the DreamShaderPass asset types but no runtime to run them, so nothing was built.",
       "docAnchor": "DSH8xxx.md#dsh8300"
     },
     {
@@ -4173,25 +4173,25 @@
     {
       "code": "DSH8302",
       "severity": "error",
-      "message": "Asset '%s' already exists as a '%s'; a .dsp builds a DreamPassPipeline. Rename the .dsp or move the existin...",
+      "message": "Asset '%s' already exists as a '%s'; a .dsp builds a DreamPassPipeline. Rename the .dsp or move the existing asset.",
       "docAnchor": "DSH8xxx.md#dsh8302"
     },
     {
       "code": "DSH8303",
       "severity": "error",
-      "message": "Asset '%s' already exists and was not generated by DreamShader. Rename the .dsp or move/delete the existing...",
+      "message": "Asset '%s' already exists and was not generated by DreamShader. Rename the .dsp or move/delete the existing asset before building it.",
       "docAnchor": "DSH8xxx.md#dsh8303"
     },
     {
       "code": "DSH8304",
       "severity": "error",
-      "message": "'{1}' is not a {0} the Custom Pass runtime knows; the pipeline was not built. This is a compiler gap: the b...",
+      "message": "'{1}' is not a {0} the Custom Pass runtime knows; the pipeline was not built. This is a compiler gap: the binder should have refused it.",
       "docAnchor": "DSH8xxx.md#dsh8304"
     },
     {
       "code": "DSH8305",
       "severity": "error",
-      "message": "The material '{0}' of pass '{1}' does not load; compile the source that builds it, or correct the Material ...",
+      "message": "The material '{0}' of pass '{1}' does not load; compile the source that builds it, or correct the Material key.",
       "docAnchor": "DSH8xxx.md#dsh8305"
     },
     {
@@ -4203,13 +4203,13 @@
     {
       "code": "DSH8307",
       "severity": "error",
-      "message": "Pass '{0}' selects the layer '{1}', which is not one of the project's pass layers (Project Settings > Dream...",
+      "message": "Pass '{0}' selects the layer '{1}', which is not one of the project's pass layers (Project Settings > DreamPlugin > DreamShader Custom Pass > Layer Names).",
       "docAnchor": "DSH8xxx.md#dsh8307"
     },
     {
       "code": "DSH8308",
       "severity": "error",
-      "message": "Buffer '{0}' is {1} and cannot be exported: materials, Blueprints and UMG read an exported buffer as a floa...",
+      "message": "Buffer '{0}' is {1} and cannot be exported: materials, Blueprints and UMG read an exported buffer as a float texture, which an integer or a depth buffer cannot be. Export a float or normalized buffer, or drop Export.",
       "docAnchor": "DSH8xxx.md#dsh8308"
     },
     {
@@ -4221,13 +4221,13 @@
     {
       "code": "DSH8310",
       "severity": "warning",
-      "message": "'{0}' was left in place although its buffer is no longer exported: {1}. Delete it by hand once nothing read...",
+      "message": "'{0}' was left in place although its buffer is no longer exported: {1}. Delete it by hand once nothing reads it.",
       "docAnchor": "DSH8xxx.md#dsh8310"
     },
     {
       "code": "DSH8311",
       "severity": "error",
-      "message": "'{0}' was built but could not be saved with its render targets; its slots are already in the registry. Make...",
+      "message": "'{0}' was built but could not be saved with its render targets; its slots are already in the registry. Make the packages writable and compile the source again to retry saving. {1}",
       "docAnchor": "DSH8xxx.md#dsh8311"
     },
     {
@@ -4239,7 +4239,7 @@
     {
       "code": "DSH8313",
       "severity": "error",
-      "message": "Asset '%s' already exists as a '%s'; an exported buffer needs a TextureRenderTarget2D there. Move the exist...",
+      "message": "Asset '%s' already exists as a '%s'; an exported buffer needs a TextureRenderTarget2D there. Move the existing asset or rename the buffer.",
       "docAnchor": "DSH8xxx.md#dsh8313"
     },
     {
@@ -4251,13 +4251,13 @@
     {
       "code": "DSH8315",
       "severity": "error",
-      "message": "The Custom Pass slot registry cannot be read: {0}. Nothing was written, because writing over it would lose ...",
+      "message": "The Custom Pass slot registry cannot be read: {0}. Nothing was written, because writing over it would lose every slot it records; fix the file, or run 'dsc pass-registry -Rebuild'.",
       "docAnchor": "DSH8xxx.md#dsh8315"
     },
     {
       "code": "DSH8316",
       "severity": "error",
-      "message": "Pass '{0}' needs a {1} slot and all {2} are taken. Merge passes, run 'dsc pass-registry -Gc' to free the sl...",
+      "message": "Pass '{0}' needs a {1} slot and all {2} are taken. Merge passes, run 'dsc pass-registry -Gc' to free the slots of pipelines whose source is gone, or raise {3} in the project's Target.cs.",
       "docAnchor": "DSH8xxx.md#dsh8316"
     },
     {
@@ -4267,15 +4267,9 @@
       "docAnchor": "DSH8xxx.md#dsh8317"
     },
     {
-      "code": "DSH8318",
-      "severity": "error",
-      "message": "[{0}] pass '{1}' runs at BeginView, where the view uniform buffer does not exist yet, and its slot uses 'Vi...",
-      "docAnchor": "DSH8xxx.md#dsh8318"
-    },
-    {
       "code": "DSH8319",
       "severity": "error",
-      "message": "The HLSL that pass '{0}' has in its '.dsp' could not be put together for its slot (its entry is not in the ...",
+      "message": "The HLSL that pass '{0}' has in its '.dsp' could not be put together for its slot (its entry is not in the file's 'hlsl' block); there is nothing to snapshot.",
       "docAnchor": "DSH8xxx.md#dsh8319"
     },
     {
@@ -4287,7 +4281,7 @@
     {
       "code": "DSH8321",
       "severity": "warning",
-      "message": "'{0}' is included by a virtual path outside /Engine/, /Plugin/ and /ThirdParty/, so the snapshot of pass '{...",
+      "message": "'{0}' is included by a virtual path outside /Engine/, /Plugin/ and /ThirdParty/, so the snapshot of pass '{1}' keeps including the live file: an edit of it later reaches the global shaders without a pre-check. Include it by a relative path to have it copied into the snapshot.",
       "docAnchor": "DSH8xxx.md#dsh8321"
     },
     {
@@ -4299,25 +4293,25 @@
     {
       "code": "DSH8323",
       "severity": "error",
-      "message": "The {0} slot shader cannot be pre-checked: the global shader type {1} is not registered, or its source no l...",
+      "message": "The {0} slot shader cannot be pre-checked: the global shader type {1} is not registered, or its source no longer includes '{2}'. The DreamShaderPass module is out of step with this compiler; nothing was written.",
       "docAnchor": "DSH8xxx.md#dsh8323"
     },
     {
       "code": "DSH8324",
       "severity": "warning",
-      "message": "The project targets the shader format {0}, which this machine has no shader compiler for, so the HLSL slots...",
+      "message": "The project targets the shader format {0}, which this machine has no shader compiler for, so the HLSL slots were not pre-checked for it; a cook for that platform compiles them unchecked.",
       "docAnchor": "DSH8xxx.md#dsh8324"
     },
     {
       "code": "DSH8325",
       "severity": "error",
-      "message": "There is no shader format to pre-check the HLSL slots with: no active feature level and no target platform ...",
+      "message": "There is no shader format to pre-check the HLSL slots with: no active feature level and no target platform has a shader compiler on this machine. Nothing was written, because a slot that never compiled must not reach the global shaders.",
       "docAnchor": "DSH8xxx.md#dsh8325"
     },
     {
       "code": "DSH8326",
       "severity": "error",
-      "message": "'{0}' cannot be written or deleted, so nothing of the slot registry was changed: no snapshot written, no sl...",
+      "message": "'{0}' cannot be written or deleted, so nothing of the slot registry was changed: no snapshot written, no slot deleted, no registry file rewritten. The registry and its snapshots are committed files; a file that is read-only because it is not checked out is the usual reason. Check out the whole .dreampass folder and try again.",
       "docAnchor": "DSH8xxx.md#dsh8326"
     },
     {
@@ -4335,7 +4329,7 @@
     {
       "code": "DSH8331",
       "severity": "error",
-      "message": "The material '{0}' comes from '{1}', which failed to compile, so this pipeline has no material to check its...",
+      "message": "The material '{0}' comes from '{1}', which failed to compile, so this pipeline has no material to check its pass against. {2}",
       "docAnchor": "DSH8xxx.md#dsh8331"
     },
     {
@@ -4347,7 +4341,7 @@
     {
       "code": "DSH8333",
       "severity": "error",
-      "message": "'{0}' is built by '{1}', which reads this pipeline's exported buffer through UE.DreamPassBuffer (directly, ...",
+      "message": "'{0}' is built by '{1}', which reads this pipeline's exported buffer through UE.DreamPassBuffer (directly, or through a pipeline that needs this one), and a pipeline and its pass material that need each other can be built in no order. Inside its own pipeline a pass binds the buffer with 'read' -- a fullscreen material reads it as a UserSceneTexture input -- rather than the exported copy; a mesh pass's material cannot read its own pipeline's buffers.",
       "docAnchor": "DSH8xxx.md#dsh8333"
     },
     {
@@ -4359,19 +4353,19 @@
     {
       "code": "DSH8335",
       "severity": "error",
-      "message": "The Custom Pass slot registry cannot be read: {0}. Nothing was changed; 'dsc pass-registry -Rebuild' replac...",
+      "message": "The Custom Pass slot registry cannot be read: {0}. Nothing was changed; 'dsc pass-registry -Rebuild' replaces a registry that does not parse.",
       "docAnchor": "DSH8xxx.md#dsh8335"
     },
     {
       "code": "DSH8336",
       "severity": "error",
-      "message": "The Custom Pass slot registry cannot be read ({0}) and could not be moved aside to '{1}', so nothing was re...",
+      "message": "The Custom Pass slot registry cannot be read ({0}) and could not be moved aside to '{1}', so nothing was reset. Another process holding one of the two files open is the usual reason; a read-only one is reported before this.",
       "docAnchor": "DSH8xxx.md#dsh8336"
     },
     {
       "code": "DSH8337",
       "severity": "warning",
-      "message": "{0} slot {1} ({2}, pass '{3}') names snapshot files that are not on disk, so it is now reserved and compile...",
+      "message": "{0} slot {1} ({2}, pass '{3}') names snapshot files that are not on disk, so it is now reserved and compiles to the empty stub: a registry that includes a missing file fails the global shader compile. Compile '{4}' to give the pass its snapshot back, and commit the Slots folder with the registry.",
       "docAnchor": "DSH8xxx.md#dsh8337"
     },
     {
@@ -4383,25 +4377,25 @@
     {
       "code": "DSH8339",
       "severity": "info",
-      "message": "'{0}' has no HLSL pass, so there is no slot to pre-check; its materials are checked by the sources that bui...",
+      "message": "'{0}' has no HLSL pass, so there is no slot to pre-check; its materials are checked by the sources that build them.",
       "docAnchor": "DSH8xxx.md#dsh8339"
     },
     {
       "code": "DSH9001",
       "severity": "error",
-      "message": "DSH9001: '{0}' uses conditional compilation, and VirtualFunction sync rewrites a source in place at byte of...",
+      "message": "DSH9001: '{0}' uses conditional compilation, and VirtualFunction sync rewrites a source in place at byte offsets taken from the file as written -- it cannot tell which of your branches a definition belongs to, and refuses rather than risk writing one branch over the others. Refresh these definitions by moving them into a source without directives, or edit them by hand.",
       "docAnchor": "DSH9xxx.md#dsh9001"
     },
     {
       "code": "DSH9011",
       "severity": "warning",
-      "message": "Compiling shaders for '%s' took %.0f seconds. A stall of this length is almost always a Custom node whose l...",
+      "message": "Compiling shaders for '%s' took %.0f seconds. A stall of this length is almost always a Custom node whose loop bound is an input (a 'for' or 'while' whose limit is not a literal or a #define) combined with implicit-mip texture sampling -- Texture2DSample / Texture3DSample / .Sample inside divergent flow -- which forces the compiler to fully unroll an iteration count it cannot know. To confirm it is still working rather than hung, check whether ShaderCompileWorker.exe is busy in Task Manager. To fix it, bound the loop with a literal or a #define, or switch the samples to SampleLevel.",
       "docAnchor": "DSH9xxx.md#dsh9011"
     },
     {
       "code": "DSH9012",
       "severity": "warning",
-      "message": "'%s' loops on the input '%s' and samples with '%s', which takes its mip level from screen-space derivatives...",
+      "message": "'%s' loops on the input '%s' and samples with '%s', which takes its mip level from screen-space derivatives. The shader compiler cannot know how many iterations to expect, so it fully unrolls the loop to keep the derivatives defined, and compilation can take minutes. Bound the loop with a literal or a #define, or call SampleLevel / SampleGrad instead.",
       "docAnchor": "DSH9xxx.md#dsh9012"
     },
     {
@@ -4437,13 +4431,13 @@
     {
       "code": "DSH9025",
       "severity": "error",
-      "message": "The builtin catalog came back empty, so '{0}' describes no expression at all. Reflection found no UMaterial...",
+      "message": "The builtin catalog came back empty, so '{0}' describes no expression at all. Reflection found no UMaterialExpression classes, which normally means the Engine module is not loaded.",
       "docAnchor": "DSH9xxx.md#dsh9025"
     },
     {
       "code": "DSH9026",
       "severity": "error",
-      "message": "'{0}' is not a shader platform this engine knows. Write SM6, SM5, ES3_1, or a shader format name such as PC...",
+      "message": "'{0}' is not a shader platform this engine knows. Write SM6, SM5, ES3_1, or a shader format name such as PCD3D_SM6.",
       "docAnchor": "DSH9xxx.md#dsh9026"
     },
     {
@@ -4455,7 +4449,7 @@
     {
       "code": "DSH9028",
       "severity": "error",
-      "message": "Shader compilation for '{0}' did not finish within {1} seconds per material. A compile that never finishes ...",
+      "message": "Shader compilation for '{0}' did not finish within {1} seconds per material. A compile that never finishes is usually a dynamic loop or a texture read whose mip cannot be resolved in a divergent branch; move it into a '@custom' body with an explicit SampleLevel.",
       "docAnchor": "DSH9xxx.md#dsh9028"
     },
     {
@@ -4497,7 +4491,7 @@
     {
       "code": "DSH9035",
       "severity": "error",
-      "message": "'{0}' is not a compilable DreamShader source (.dss, .dsi, .dsp, .dsm or .dsf), so '{1}' has nothing to do w...",
+      "message": "'{0}' is not a compilable DreamShader source (.dss, .dsi, .dsp, .dsm or .dsf), so '{1}' has nothing to do with it; a .dsh header is checked through a source that includes it.",
       "docAnchor": "DSH9xxx.md#dsh9035"
     },
     {
@@ -4509,13 +4503,13 @@
     {
       "code": "DSH9037",
       "severity": "info",
-      "message": "'{0}' produced no material, so there are no shaders to compile; a function library is checked by the materi...",
+      "message": "'{0}' produced no material, so there are no shaders to compile; a function library is checked by the material that calls it.",
       "docAnchor": "DSH9xxx.md#dsh9037"
     },
     {
       "code": "DSH9038",
       "severity": "warning",
-      "message": "Shader errors cannot be read in this configuration: '-nullrhi' switches the rendering shader maps off, and ...",
+      "message": "Shader errors cannot be read in this configuration: '-nullrhi' switches the rendering shader maps off, and no cook target platform matched the requested platforms. Re-run without '-nullrhi', or pass a '-Platform=' an active target platform supports.",
       "docAnchor": "DSH9xxx.md#dsh9038"
     },
     {
@@ -4539,19 +4533,19 @@
     {
       "code": "DSH9042",
       "severity": "info",
-      "message": "'{0}' has 1.x declarations, and what the printer writes for those is 2.0 text; rewriting 1.x as 2.0 is 'dsc...",
+      "message": "'{0}' has 1.x declarations, and what the printer writes for those is 2.0 text; rewriting 1.x as 2.0 is 'dsc migrate', so 'fmt' leaves the file as it is.",
       "docAnchor": "DSH9xxx.md#dsh9042"
     },
     {
       "code": "DSH9043",
       "severity": "info",
-      "message": "'{0}' uses the preprocessor outside a custom body; 'fmt' reads the file as it is on disk and would have to ...",
+      "message": "'{0}' uses the preprocessor outside a custom body; 'fmt' reads the file as it is on disk and would have to drop one side of every '#if', so it leaves the file as it is.",
       "docAnchor": "DSH9xxx.md#dsh9043"
     },
     {
       "code": "DSH9044",
       "severity": "error",
-      "message": "The formatted text of '{0}' failed its own check -- {1} -- so nothing was written. This is a fault of the f...",
+      "message": "The formatted text of '{0}' failed its own check -- {1} -- so nothing was written. This is a fault of the formatter, not of the file.",
       "docAnchor": "DSH9xxx.md#dsh9044"
     },
     {
@@ -4581,7 +4575,7 @@
     {
       "code": "DSH9049",
       "severity": "warning",
-      "message": "{0} generated asset(s) lie outside the project directory -- an engine plugin's content -- and have no proje...",
+      "message": "{0} generated asset(s) lie outside the project directory -- an engine plugin's content -- and have no project-relative path; '-As=Packages' or '-As=Json' lists them.",
       "docAnchor": "DSH9xxx.md#dsh9049"
     },
     {
@@ -4594,25 +4588,25 @@
     {
       "code": "DSH9051",
       "severity": "error",
-      "message": "No asset loaded in this editor was generated from '{File}', so there is no graph to reveal a node in; compi...",
+      "message": "No asset loaded in this editor was generated from '{File}', so there is no graph to reveal a node in; compile the file first, or open one of its assets once so the editor knows about it.",
       "docAnchor": "DSH9xxx.md#dsh9051"
     },
     {
       "code": "DSH9052",
       "severity": "error",
-      "message": "The {Count} asset(s) generated from '{File}' carry no DreamShader.SourceSpans metadata, so no node on them ...",
+      "message": "The {Count} asset(s) generated from '{File}' carry no DreamShader.SourceSpans metadata, so no node on them can be located; they predate node navigation -- rebuild them with -Force.",
       "docAnchor": "DSH9xxx.md#dsh9052"
     },
     {
       "code": "DSH9053",
       "severity": "error",
-      "message": "The DreamShader.SourceSpans metadata of '{Asset}' is not a JSON object, so no node on it can be mapped back...",
+      "message": "The DreamShader.SourceSpans metadata of '{Asset}' is not a JSON object, so no node on it can be mapped back to a source line; rebuild the asset from its source.",
       "docAnchor": "DSH9xxx.md#dsh9053"
     },
     {
       "code": "DSH9054",
       "severity": "error",
-      "message": "No node generated from '{File}' has a source span on line {Line}; the line produced no graph node (a declar...",
+      "message": "No node generated from '{File}' has a source span on line {Line}; the line produced no graph node (a declaration, a comment, or a statement that folded away).",
       "docAnchor": "DSH9xxx.md#dsh9054"
     },
     {
@@ -4624,37 +4618,37 @@
     {
       "code": "DSH9056",
       "severity": "error",
-      "message": "'{Asset}' opened in an editor that is not the material editor, which has no node graph to select in; only a...",
+      "message": "'{Asset}' opened in an editor that is not the material editor, which has no node graph to select in; only a node of a Material or a Material Function can be revealed.",
       "docAnchor": "DSH9xxx.md#dsh9056"
     },
     {
       "code": "DSH9057",
       "severity": "error",
-      "message": "The expression {Guid} recorded for line {Line} is not in '{Asset}' any more, so the node could not be selec...",
+      "message": "The expression {Guid} recorded for line {Line} is not in '{Asset}' any more, so the node could not be selected; the asset changed since it was generated -- rebuild it from its source.",
       "docAnchor": "DSH9xxx.md#dsh9057"
     },
     {
       "code": "DSH9058",
       "severity": "error",
-      "message": "The source file '{File}' this node was generated from is not on disk any more, so it could not be opened; r...",
+      "message": "The source file '{File}' this node was generated from is not on disk any more, so it could not be opened; regenerate the asset, or restore the file.",
       "docAnchor": "DSH9xxx.md#dsh9058"
     },
     {
       "code": "DSH9059",
       "severity": "warning",
-      "message": "The DreamShader.SourceSpans entry '{Key}' of '{Asset}' is not an expression GUID and was skipped; that node...",
+      "message": "The DreamShader.SourceSpans entry '{Key}' of '{Asset}' is not an expression GUID and was skipped; that node cannot be navigated to.",
       "docAnchor": "DSH9xxx.md#dsh9059"
     },
     {
       "code": "DSH9060",
       "severity": "error",
-      "message": "'{0}' is neither a material nor a material function, so it has no graph to read. A material instance decomp...",
+      "message": "'{0}' is neither a material nor a material function, so it has no graph to read. A material instance decompiles to a '.dsi'.",
       "docAnchor": "DSH9xxx.md#dsh9060"
     },
     {
       "code": "DSH9061",
       "severity": "info",
-      "message": "{0} expression(s) of '{1}' feed no output and are not part of the source; a build would prune them all the ...",
+      "message": "{0} expression(s) of '{1}' feed no output and are not part of the source; a build would prune them all the same.",
       "docAnchor": "DSH9xxx.md#dsh9061"
     },
     {
@@ -4679,19 +4673,19 @@
     {
       "code": "DSH9065",
       "severity": "warning",
-      "message": "{0} is of a class the builtin catalog does not list (abstract, deprecated, or from a module loaded after th...",
+      "message": "{0} is of a class the builtin catalog does not list (abstract, deprecated, or from a module loaded after the catalog was built); a zero stands in for every value read from it.",
       "docAnchor": "DSH9xxx.md#dsh9065"
     },
     {
       "code": "DSH9066",
       "severity": "warning",
-      "message": "The input '{0}' of '{1}' is a dynamic bool pin, which the language has no parameter for; it is written as '...",
+      "message": "The input '{0}' of '{1}' is a dynamic bool pin, which the language has no parameter for; it is written as 'bool' and rebuilds as a scalar pin.",
       "docAnchor": "DSH9xxx.md#dsh9066"
     },
     {
       "code": "DSH9067",
       "severity": "warning",
-      "message": "{0} carries {1} additional define(s), which a '/// @custom' function cannot declare; the rebuilt node has n...",
+      "message": "{0} carries {1} additional define(s), which a '/// @custom' function cannot declare; the rebuilt node has none. Move them into the body as '#define' lines.",
       "docAnchor": "DSH9xxx.md#dsh9067"
     },
     {
@@ -4703,37 +4697,37 @@
     {
       "code": "DSH9069",
       "severity": "info",
-      "message": "{0} has nothing wired to Value, so it is its {1} branch and nothing else; the rebuilt graph has no switch t...",
+      "message": "{0} has nothing wired to Value, so it is its {1} branch and nothing else; the rebuilt graph has no switch there.",
       "docAnchor": "DSH9xxx.md#dsh9069"
     },
     {
       "code": "DSH9070",
       "severity": "warning",
-      "message": "{0} has {1} wired input(s) the class does not declare as named pins, so a call cannot connect them; the reb...",
+      "message": "{0} has {1} wired input(s) the class does not declare as named pins, so a call cannot connect them; the rebuilt node leaves them unconnected.",
       "docAnchor": "DSH9xxx.md#dsh9070"
     },
     {
       "code": "DSH9071",
       "severity": "warning",
-      "message": "The input '{0}' of '{1}' has its Preview pin wired. Source says that as a default that is an expression ('f...",
+      "message": "The input '{0}' of '{1}' has its Preview pin wired. Source says that as a default that is an expression ('float {0} = UE.TexCoord(Index = 1).r'), which the decompiler does not write yet; the rebuilt input previews its number.",
       "docAnchor": "DSH9xxx.md#dsh9071"
     },
     {
       "code": "DSH9072",
       "severity": "warning",
-      "message": "{0} is read through its output {1}, which is no material attribute the catalog knows; a zero stands in for ...",
+      "message": "{0} is read through its output {1}, which is no material attribute the catalog knows; a zero stands in for that read.",
       "docAnchor": "DSH9xxx.md#dsh9072"
     },
     {
       "code": "DSH9073",
       "severity": "info",
-      "message": "{0} is a StaticSwitchParameter, which the language writes as a '/// @static' uniform and a static branch; t...",
+      "message": "{0} is a StaticSwitchParameter, which the language writes as a '/// @static' uniform and a static branch; the rebuilt graph has those two nodes in its place.",
       "docAnchor": "DSH9xxx.md#dsh9073"
     },
     {
       "code": "DSH9074",
       "severity": "info",
-      "message": "'{0}' reads its attributes as one set, so the {1} individual pin(s) that are also wired are ignored, by the...",
+      "message": "'{0}' reads its attributes as one set, so the {1} individual pin(s) that are also wired are ignored, by the engine and here.",
       "docAnchor": "DSH9xxx.md#dsh9074"
     },
     {
@@ -4751,7 +4745,7 @@
     {
       "code": "DSH9077",
       "severity": "info",
-      "message": "{0} node position(s) of '{1}' belong to values the source writes inline, and a position is kept by variable...",
+      "message": "{0} node position(s) of '{1}' belong to values the source writes inline, and a position is kept by variable name; those nodes are placed by the layout pass when the file is built.",
       "docAnchor": "DSH9xxx.md#dsh9077"
     },
     {
@@ -4769,25 +4763,25 @@
     {
       "code": "DSH9080",
       "severity": "warning",
-      "message": "The parameter '{0}' appears more than once and its nodes do not agree on its default, group or kind; the un...",
+      "message": "The parameter '{0}' appears more than once and its nodes do not agree on its default, group or kind; the uniform is written from the first one, in '{1}'.",
       "docAnchor": "DSH9xxx.md#dsh9080"
     },
     {
       "code": "DSH9081",
       "severity": "warning",
-      "message": "'{0}' is called and its interface was not available, so its 'extern' prototype is written from the calls al...",
+      "message": "'{0}' is called and its interface was not available, so its 'extern' prototype is written from the calls alone: pins no call connects are missing from it, and their order is the order the calls wire them in.",
       "docAnchor": "DSH9xxx.md#dsh9081"
     },
     {
       "code": "DSH9082",
       "severity": "warning",
-      "message": "The code of the custom node '{0}' carries DreamShader's markers and does not read as what the compiler writ...",
+      "message": "The code of the custom node '{0}' carries DreamShader's markers and does not read as what the compiler writes; it is kept verbatim as the body of one function, the functions it embeds included.",
       "docAnchor": "DSH9xxx.md#dsh9082"
     },
     {
       "code": "DSH9083",
       "severity": "warning",
-      "message": "'{0}' is a {1}, and its pins are not the ones the language writes that kind with; it is written as a plain ...",
+      "message": "'{0}' is a {1}, and its pins are not the ones the language writes that kind with; it is written as a plain exported function, which builds a material function.",
       "docAnchor": "DSH9xxx.md#dsh9083"
     },
     {
@@ -4799,13 +4793,13 @@
     {
       "code": "DSH9085",
       "severity": "error",
-      "message": "'{0}' ends in '.{1}', which is read as {2} source, and the decompile was asked for {3} text; name the file ...",
+      "message": "'{0}' ends in '.{1}', which is read as {2} source, and the decompile was asked for {3} text; name the file after the text, or leave the format to the extension.",
       "docAnchor": "DSH9xxx.md#dsh9085"
     },
     {
       "code": "DSH9086",
       "severity": "error",
-      "message": "The decompile was asked for 2.0 text and was handed the 1.x decompiler, which writes '.dsm' and '.dsf' only...",
+      "message": "The decompile was asked for 2.0 text and was handed the 1.x decompiler, which writes '.dsm' and '.dsf' only; build the service with GetIRDecompiler() for Format = Dss.",
       "docAnchor": "DSH9xxx.md#dsh9086"
     },
     {
@@ -4817,7 +4811,7 @@
     {
       "code": "DSH9088",
       "severity": "error",
-      "message": "The graph of '{0}' did not read into a valid module; the errors above say where. This is a defect of the de...",
+      "message": "The graph of '{0}' did not read into a valid module; the errors above say where. This is a defect of the decompiler, not of the asset.",
       "docAnchor": "DSH9xxx.md#dsh9088"
     },
     {
@@ -4835,13 +4829,13 @@
     {
       "code": "DSH9091",
       "severity": "error",
-      "message": "'{0}' names a source root in front of the path, which '#include' cannot; write the path from the root's own...",
+      "message": "'{0}' names a source root in front of the path, which '#include' cannot; write the path from the root's own folder (a leading '/') or relative to this file, then migrate again.",
       "docAnchor": "DSH9xxx.md#dsh9091"
     },
     {
       "code": "DSH9092",
       "severity": "error",
-      "message": "{0} comment(s) of '{1}' would not be in the migrated file ({2}), so nothing was written; this is a fault of...",
+      "message": "{0} comment(s) of '{1}' would not be in the migrated file ({2}), so nothing was written; this is a fault of the migration, not of the source.",
       "docAnchor": "DSH9xxx.md#dsh9092"
     },
     {
@@ -4853,7 +4847,7 @@
     {
       "code": "DSH9094",
       "severity": "warning",
-      "message": "'{0}' keeps its '/// @root', the 1.x spelling of where its asset goes, because the place the new file would...",
+      "message": "'{0}' keeps its '/// @root', the 1.x spelling of where its asset goes, because the place the new file would put it could not be worked out; check the asset path the first build reports.",
       "docAnchor": "DSH9xxx.md#dsh9094"
     },
     {
@@ -4889,7 +4883,7 @@
     {
       "code": "DSH9101",
       "severity": "warning",
-      "message": "'{0}' overrides {1} parameter(s) of its material layers or blends, which a '.dsi' cannot address; they are ...",
+      "message": "'{0}' overrides {1} parameter(s) of its material layers or blends, which a '.dsi' cannot address; they are left out.",
       "docAnchor": "DSH9xxx.md#dsh9101"
     },
     {
@@ -4913,25 +4907,25 @@
     {
       "code": "DSH9105",
       "severity": "warning",
-      "message": "'{0}' is a curve atlas row, and '{1}' picks its curve; a '.dsi' can state the row's number and nothing else...",
+      "message": "'{0}' is a curve atlas row, and '{1}' picks its curve; a '.dsi' can state the row's number and nothing else, so the rebuilt instance loses the curve.",
       "docAnchor": "DSH9xxx.md#dsh9105"
     },
     {
       "code": "DSH9106",
       "severity": "warning",
-      "message": "'{0}' is declared 'bool' by the parent's source and '{1}' sets it to {2}; the override is written as a 'flo...",
+      "message": "'{0}' is declared 'bool' by the parent's source and '{1}' sets it to {2}; the override is written as a 'float'.",
       "docAnchor": "DSH9xxx.md#dsh9106"
     },
     {
       "code": "DSH9107",
       "severity": "error",
-      "message": "Expected '{0}' to be declared alone to rewrite its value, found it in a declaration shared with other names...",
+      "message": "Expected '{0}' to be declared alone to rewrite its value, found it in a declaration shared with other names; split the declaration first.",
       "docAnchor": "DSH9xxx.md#dsh9107"
     },
     {
       "code": "DSH9108",
       "severity": "error",
-      "message": "Expected every change to this file to touch its own stretch of text, found an edit at line {0} that overlap...",
+      "message": "Expected every change to this file to touch its own stretch of text, found an edit at line {0} that overlaps another or runs past the end; the file was left unchanged.",
       "docAnchor": "DSH9xxx.md#dsh9108"
     },
     {
@@ -4943,25 +4937,25 @@
     {
       "code": "DSH9110",
       "severity": "error",
-      "message": "'-{0}={1}' is neither on nor off. A flag takes true, 1, yes or on, or false, 0, no or off, and '-{0}' alone...",
+      "message": "'-{0}={1}' is neither on nor off. A flag takes true, 1, yes or on, or false, 0, no or off, and '-{0}' alone is on; the command did nothing.",
       "docAnchor": "DSH9xxx.md#dsh9110"
     },
     {
       "code": "DSH9111",
       "severity": "warning",
-      "message": "'{0}' is in a package's asset folder and no source builds it any more: its package was removed or stopped g...",
+      "message": "'{0}' is in a package's asset folder and no source builds it any more: its package was removed or stopped generating it. Delete it if nothing uses it.",
       "docAnchor": "DSH9xxx.md#dsh9111"
     },
     {
       "code": "DSH9200",
       "severity": "error",
-      "message": "The Custom Pass slot registry cannot be read: {0}. 'dsc pass-registry -Rebuild' moves it aside and gives ev...",
+      "message": "The Custom Pass slot registry cannot be read: {0}. 'dsc pass-registry -Rebuild' moves it aside and gives every HLSL pass a slot again.",
       "docAnchor": "DSH9xxx.md#dsh9200"
     },
     {
       "code": "DSH9201",
       "severity": "warning",
-      "message": "No .dsp builds '{0}' any more, but the asset is still there and its pass '{1}' points at {2} slot {3}. Dele...",
+      "message": "No .dsp builds '{0}' any more, but the asset is still there and its pass '{1}' points at {2} slot {3}. Delete the asset or restore its source: once the slot is collected and given to another pass, that pass's shader is what this one would run.",
       "docAnchor": "DSH9xxx.md#dsh9201"
     },
     {
@@ -4973,7 +4967,7 @@
     {
       "code": "DSH9203",
       "severity": "warning",
-      "message": "Registry.json did not parse and was moved aside to '{0}'; the compiles that follow give every HLSL pass a s...",
+      "message": "Registry.json did not parse and was moved aside to '{0}'; the compiles that follow give every HLSL pass a slot afresh.",
       "docAnchor": "DSH9xxx.md#dsh9203"
     },
     {
@@ -4985,7 +4979,7 @@
     {
       "code": "DSH9205",
       "severity": "warning",
-      "message": "Pass '{1}' of '{0}' points at {2} slot {3}, which the registry {4}. Its source '{5}' did not compile, so th...",
+      "message": "Pass '{1}' of '{0}' points at {2} slot {3}, which the registry {4}. Its source '{5}' did not compile, so the asset was not updated: fix the source and compile it, or that pass runs whatever the slot holds.",
       "docAnchor": "DSH9xxx.md#dsh9205"
     },
     {
@@ -4997,13 +4991,13 @@
     {
       "code": "DSH9208",
       "severity": "warning",
-      "message": "The snapshot of {0} slot {1} (pass '{2}' of '{3}') is not on disk, and the registry file includes it: the n...",
+      "message": "The snapshot of {0} slot {1} (pass '{2}' of '{3}') is not on disk, and the registry file includes it: the next start takes the slot's section out of the registry file, and the pass does nothing until its source is compiled again -- unless the registry file is read-only, and then the global shaders fail to compile, which is fatal. Compile '{4}', or run 'dsc pass-registry -Rebuild'; commit the Slots folder with the registry.",
       "docAnchor": "DSH9xxx.md#dsh9208"
     },
     {
       "code": "DSH9209",
       "severity": "warning",
-      "message": "'{0}' does not compile far enough to tell whether it still runs pass '{1}' in {2} slot {3}, so the slot is ...",
+      "message": "'{0}' does not compile far enough to tell whether it still runs pass '{1}' in {2} slot {3}, so the slot is kept. Fix the source and compile it.",
       "docAnchor": "DSH9xxx.md#dsh9209"
     },
     {
@@ -5015,79 +5009,79 @@
     {
       "code": "DSH9211",
       "severity": "warning",
-      "message": "The pass '{0}' has neither a material nor a shader, so the text names neither, and it does not build until ...",
+      "message": "The pass '{0}' has neither a material nor a shader, so the text names neither, and it does not build until one is given.",
       "docAnchor": "DSH9xxx.md#dsh9211"
     },
     {
       "code": "DSH9212",
       "severity": "warning",
-      "message": "The pass '{0}' has both a material, '{1}', and a shader, '{2}'; a fullscreen pass names one of the two, and...",
+      "message": "The pass '{0}' has both a material, '{1}', and a shader, '{2}'; a fullscreen pass names one of the two, and the text keeps the material, which is what the pass draws.",
       "docAnchor": "DSH9xxx.md#dsh9212"
     },
     {
       "code": "DSH9214",
       "severity": "info",
-      "message": "A layer filter of the pass '{0}' kept no spelling of its layers, so they are written as the project's layer...",
+      "message": "A layer filter of the pass '{0}' kept no spelling of its layers, so they are written as the project's layer table names its bits today: {1}.",
       "docAnchor": "DSH9xxx.md#dsh9214"
     },
     {
       "code": "DSH9215",
       "severity": "warning",
-      "message": "A layer filter of the pass '{0}' selects layer bit(s) {1}, which the project's layer table has no name for;...",
+      "message": "A layer filter of the pass '{0}' selects layer bit(s) {1}, which the project's layer table has no name for; the text cannot say them and leaves them out.",
       "docAnchor": "DSH9xxx.md#dsh9215"
     },
     {
       "code": "DSH9216",
       "severity": "warning",
-      "message": "'{0}' runs in no kind of view, which a '.dsp' cannot say; the text leaves 'Views' out, and a rebuild runs i...",
+      "message": "'{0}' runs in no kind of view, which a '.dsp' cannot say; the text leaves 'Views' out, and a rebuild runs in {1}.",
       "docAnchor": "DSH9xxx.md#dsh9216"
     },
     {
       "code": "DSH9217",
       "severity": "warning",
-      "message": "The pass '{0}' checks its override material for no usage flag at all, which a '.dsp' cannot say; the text l...",
+      "message": "The pass '{0}' checks its override material for no usage flag at all, which a '.dsp' cannot say; the text leaves 'Usage' out, and a rebuild checks the default set ({1}).",
       "docAnchor": "DSH9xxx.md#dsh9217"
     },
     {
       "code": "DSH9218",
       "severity": "warning",
-      "message": "The parameter '{0}' defaults to '{1}', which is not a 2D texture. A '.dsp' declares every texture parameter...",
+      "message": "The parameter '{0}' defaults to '{1}', which is not a 2D texture. A '.dsp' declares every texture parameter 'Texture2D', and the text does so here too, keeping this default; it builds as it is.",
       "docAnchor": "DSH9xxx.md#dsh9218"
     },
     {
       "code": "DSH9219",
       "severity": "warning",
-      "message": "The pass '{0}' binds '{1}' to a texture constant, which a 'param' cannot state; the binding is left out of ...",
+      "message": "The pass '{0}' binds '{1}' to a texture constant, which a 'param' cannot state; the binding is left out of the text.",
       "docAnchor": "DSH9xxx.md#dsh9219"
     },
     {
       "code": "DSH9220",
       "severity": "warning",
-      "message": "The pass '{0}' tests against its own depth but names no Depth32 buffer for it; the text writes 'Own()' empt...",
+      "message": "The pass '{0}' tests against its own depth but names no Depth32 buffer for it; the text writes 'Own()' empty, and it does not build until one is named.",
       "docAnchor": "DSH9xxx.md#dsh9220"
     },
     {
       "code": "DSH9221",
       "severity": "warning",
-      "message": "The decompiled pipeline does not parse back: {0}: {1}. It is written as it is; this is a defect of the deco...",
+      "message": "The decompiled pipeline does not parse back: {0}: {1}. It is written as it is; this is a defect of the decompiler.",
       "docAnchor": "DSH9xxx.md#dsh9221"
     },
     {
       "code": "DSH9222",
       "severity": "warning",
-      "message": "The decompiled pipeline parses but does not bind back into a pipeline: {0}: {1}. It is written as it is; ei...",
+      "message": "The decompiled pipeline parses but does not bind back into a pipeline: {0}: {1}. It is written as it is; either the asset breaks a rule a '.dsp' is checked against (an edit by hand can), or this is a defect of the decompiler.",
       "docAnchor": "DSH9xxx.md#dsh9222"
     },
     {
       "code": "DSH9223",
       "severity": "warning",
-      "message": "The decompiled pipeline reads back as a different pipeline ({0} difference(s); the first: {1}). It is writt...",
+      "message": "The decompiled pipeline reads back as a different pipeline ({0} difference(s); the first: {1}). It is written as it is; this is a defect of the decompiler or the printer.",
       "docAnchor": "DSH9xxx.md#dsh9223"
     },
     {
       "code": "DSH9224",
       "severity": "warning",
-      "message": "A '.dsp' names its pipeline after its file and has no '/// @name', so '{0}' builds '{1}' where it is writte...",
+      "message": "A '.dsp' names its pipeline after its file and has no '/// @name', so '{0}' builds '{1}' where it is written, not '{2}'; move the file to where the pipeline's source belongs to keep its path.",
       "docAnchor": "DSH9xxx.md#dsh9224"
     },
     {
@@ -5115,5 +5109,5 @@
       "docAnchor": "DSH9xxx.md#dsh9228"
     }
   ],
-  "source": "DreamShader 2.2.0 @b5169970e3e8fb75199b1c0cef17d213ca3a3573"
+  "source": "DreamShader 2.3.0 @9456c0d45f6f2fbba25fc36c84256199cc1a8e00"
 }

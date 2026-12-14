@@ -6,7 +6,7 @@ package com.github.tsdaer.dreamshaderlanguagesupport.language.bridge
  */
 internal object DreamShaderBridgeEventFilter {
 
-    const val BRIDGE_RELATIVE_DIR: String = "Saved/DreamShader/Bridge"
+    const val BRIDGE_RELATIVE_DIR = DreamShaderLayout.LEGACY_BRIDGE
     const val PREVIEW_SUBDIR: String = "Preview"
 
     val BRIDGE_FILE_NAMES: Set<String> = setOf(
@@ -15,11 +15,18 @@ internal object DreamShaderBridgeEventFilter {
         "material-expressions.json",
         "substrate-builtins.json",
         "preview.json",
+        "dreamshader-builtin-catalog.json",
+        "bridge.db-wal",
         "bridge.db"
     )
 
     fun isBridgeFileEvent(path: String): Boolean {
         val normalized = path.replace('\\', '/')
+        if (normalized.endsWith("/" + DreamShaderLayout.DATABASE) ||
+            normalized.endsWith("/" + DreamShaderLayout.DATABASE + "-wal") ||
+            normalized.endsWith("/" + DreamShaderLayout.BRIDGE + "/status.json") ||
+            (normalized.contains("/" + DreamShaderLayout.PREVIEW + "/") && normalized.endsWith(".png", true))
+        ) return true
         if (!normalized.contains("/$BRIDGE_RELATIVE_DIR/")) return false
         val fileName = normalized.substringAfterLast('/')
         if (normalized.contains("/$BRIDGE_RELATIVE_DIR/$PREVIEW_SUBDIR/") &&

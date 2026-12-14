@@ -1,5 +1,6 @@
 package com.github.tsdaer.dreamshaderlanguagesupport.language.packages
 
+import com.github.tsdaer.dreamshaderlanguagesupport.language.settings.DreamShaderProjectSettings
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
@@ -11,6 +12,15 @@ import kotlin.io.path.readText
 import kotlin.streams.asSequence
 
 class DreamShaderPackageLifecycleTest : BasePlatformTestCase() {
+    override fun setUp() {
+        super.setUp()
+        // These fixtures exercise existing DShader lock files, including their project-relative paths.
+        val settings = project.getService(DreamShaderProjectSettings::class.java).state
+        val previous = settings.sourceDirectory
+        com.intellij.openapi.util.Disposer.register(testRootDisposable) { settings.sourceDirectory = previous }
+        settings.sourceDirectory = "DShader"
+    }
+
     fun testInstallFromGithubShorthand() {
         val remote = createFakeRemoteRepo(
             name = "@typedreammoon/dream-noise",

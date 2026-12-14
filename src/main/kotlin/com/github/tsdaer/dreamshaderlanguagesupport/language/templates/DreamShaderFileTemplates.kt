@@ -1,9 +1,9 @@
 package com.github.tsdaer.dreamshaderlanguagesupport.language.templates
 
+import com.github.tsdaer.dreamshaderlanguagesupport.language.bridge.DreamShaderLayout
 import com.github.tsdaer.dreamshaderlanguagesupport.language.core.DreamShaderBundle
 import com.github.tsdaer.dreamshaderlanguagesupport.language.core.DreamShaderFileType
 import com.github.tsdaer.dreamshaderlanguagesupport.language.core.DreamShaderIcons
-import com.github.tsdaer.dreamshaderlanguagesupport.language.settings.DreamShaderProjectSettings
 import com.intellij.ide.actions.CreateFileFromTemplateAction
 import com.intellij.ide.actions.CreateFileFromTemplateDialog
 import com.intellij.ide.fileTemplates.DefaultTemplatePropertiesProvider
@@ -59,11 +59,10 @@ class DreamShaderDefaultTemplatePropertiesProvider : DefaultTemplatePropertiesPr
     /** Upstream convention: a file under `<root>/Materials/` compiles to `/Game/Materials/<name>`. */
     private fun assetPath(directory: PsiDirectory, symbol: String): String {
         val project = directory.project
-        val basePath = project.basePath ?: return "/Game/$symbol"
-        val settings = project.getService(DreamShaderProjectSettings::class.java)?.state
+        val basePath = DreamShaderLayout.root(project) ?: return "/Game/$symbol"
         val sourceRoot = runCatching {
             java.nio.file.Path.of(basePath).toAbsolutePath().normalize()
-                .resolve(settings?.sourceDirectory?.trim().orEmpty().ifBlank { "DShader" })
+                .resolve(DreamShaderLayout.source(project, basePath))
         }.getOrNull() ?: return "/Game/$symbol"
         val directoryPath = runCatching {
             java.nio.file.Path.of(directory.virtualFile.path).toAbsolutePath().normalize()

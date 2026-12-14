@@ -46,78 +46,61 @@ private data class BridgeDiagnosticFileGroupDto(
     val diagnostics: List<BridgeDiagnosticDto> = emptyList()
 )
 
-/**
- * Bridge 诊断仓库（项目级服务）。
- *
- * 负责读取 `Saved/DreamShader/Bridge/diagnostics.json`，将诊断项归一化后缓存，
- * 并按文件路径提供过滤后的诊断快照。
- *
- * 支持三种上游 JSON 结构：
- * - 数组根：`[ {...}, ... ]`
- * - 对象根（扁平）：`{ "diagnostics": [ ... ] }`
- * - 对象根（按文件分组）：`{ "files": [ { "path": "...", "diagnostics": [ ... ] } ] }`
- *   此结构下每条诊断自身不带路径，继承所属 file 的 `path`。
- */
+/** File and line lookups never open the database or scan the project-wide diagnostic list. */
 @Service(Service.Level.PROJECT)
-/**
- * Implementation of DreamShaderBridgeDiagnosticsRepository.
- */
 class DreamShaderBridgeDiagnosticsRepository(private val project: Project) {
     @Volatile
-    private var snapshot: DreamShaderBridgeDiagnosticsSnapshot = DreamShaderBridgeDiagnosticsSnapshot(
-        diagnostics = emptyList(),
-        loadedFromPath = null
-    )
+    private var snapshot = DreamShaderBridgeDiagnosticsSnapshot(emptyList(), null)
+    private var lastStamp: String? = null
 
-    internal fun refresh(activeFile: VirtualFile?): DreamShaderBridgeDiagnosticsSnapshot {
-        val bridgeDirectory = DreamShaderBridgePathResolver.resolveBridgeDirectory(project, activeFile)
-        if (bridgeDirectory.isNullOrBlank()) {
-            snapshot = DreamShaderBridgeDiagnosticsSnapshot(emptyList(), null)
-            return snapshot
+    @Synchronized
+    internal fun refresh(activeFile: VirtualFile?, force: Boolean = true): DreamShaderBridgeDiagnosticsSnapshot {
+        val layout = DreamShaderBridgePathResolver.layout(project, activeFile)
+            ?: return publish(null, null, emptyList())
+        val database = layout.database
+        if (database != null) {
+            val revisions = project.getService(DreamShaderBridgeStore::class.java).revisions(database, force)
+            val stamp = revisions?.diagnostics
+            if (stamp != null && snapshot.loadedFromPath == database && stamp == lastStamp) return snapshot
+            val rows = DreamShaderBridgeDatabaseReader.queryDiagnostics(database)
+            if (rows == null && snapshot.loadedFromPath == database) return snapshot
+            return publish(database, if (rows == null) null else stamp, rows.orEmpty(), layout.root)
         }
 
-        // Try SQLite database first (upstream v1.5.0+ transport)
-        val dbPath = "$bridgeDirectory/bridge.db"
-        val dbFile = java.io.File(dbPath)
-        if (dbFile.exists()) {
-            val diagnosticsFromDb = DreamShaderBridgeDatabaseReader.readDiagnostics(dbPath)
-            if (diagnosticsFromDb.isNotEmpty()) {
-                snapshot = DreamShaderBridgeDiagnosticsSnapshot(diagnosticsFromDb, dbPath.replace('\\', '/'))
-                return snapshot
+        val db = File(layout.directory, "bridge.db")
+        val json = File(layout.directory, "diagnostics.json")
+        val vf = LocalFileSystem.getInstance().findFileByPath(json.invariantSeparatorsPath)
+        val stamp = listOf(layout.directory, db.lastModified(), File(db.path + "-wal").lastModified(),
+            json.lastModified(), vf?.modificationStamp).joinToString("|")
+        if (!force && stamp == lastStamp) return snapshot
+        val rows = DreamShaderBridgeDatabaseReader.readDiagnostics(db.path)
+        if (rows.isNotEmpty()) return publish(db.invariantSeparatorsPath, stamp, rows, layout.root)
+        val text = runCatching { vf?.contentsToByteArray()?.toString(StandardCharsets.UTF_8) }.getOrNull()
+        return publish(json.invariantSeparatorsPath, stamp, text?.let(::parseDiagnosticsJson).orEmpty(), layout.root)
+    }
+
+    private fun publish(
+        path: String?, stamp: String?, items: List<DreamShaderBridgeDiagnostic>, root: String? = null
+    ): DreamShaderBridgeDiagnosticsSnapshot {
+        lastStamp = stamp
+        val sourceRoot by lazy { root?.let { File(it, DreamShaderLayout.source(project, it)) } }
+        val resolved = items.map { item ->
+            val source = normalizePath(item.sourcePath)
+            if (root == null || source.startsWith('/') || source.getOrNull(1) == ':') item
+            else {
+                val local = File(root, source)
+                val target = if (local.isFile) local else File(sourceRoot, source)
+                item.copy(sourcePath = target.invariantSeparatorsPath)
             }
-            // Database exists but diagnostics table is empty — Unreal-side write may have
-            // failed (e.g. relative-path I/O error). Fall through to JSON file.
         }
-
-        // Fall back to JSON file (legacy transport)
-        val diagnosticsFilePath = "$bridgeDirectory/diagnostics.json"
-        val vf = LocalFileSystem.getInstance().findFileByPath(diagnosticsFilePath)
-        if (vf == null || !vf.isValid || vf.isDirectory) {
-            snapshot = DreamShaderBridgeDiagnosticsSnapshot(emptyList(), diagnosticsFilePath.replace('\\', '/'))
-            return snapshot
+        if (snapshot.loadedFromPath != path || snapshot.diagnostics != resolved) {
+            snapshot = DreamShaderBridgeDiagnosticsSnapshot(resolved, path)
         }
-        val rawText = runCatching { String(vf.contentsToByteArray(), StandardCharsets.UTF_8) }
-            .getOrElse {
-                snapshot = DreamShaderBridgeDiagnosticsSnapshot(emptyList(), diagnosticsFilePath.replace('\\', '/'))
-                return snapshot
-            }
-        val parsed = parseDiagnosticsJson(rawText)
-        snapshot = DreamShaderBridgeDiagnosticsSnapshot(parsed, diagnosticsFilePath.replace('\\', '/'))
         return snapshot
     }
 
-    internal fun getSnapshot(): DreamShaderBridgeDiagnosticsSnapshot = snapshot
-
-    internal fun diagnosticsForFile(file: VirtualFile): List<DreamShaderBridgeDiagnostic> {
-        val currentPath = normalizePath(file.path)
-        val currentName = file.name
-        return snapshot.diagnostics.filter { diagnostic ->
-            val source = normalizePath(diagnostic.sourcePath)
-            source == currentPath ||
-                source.endsWith("/$currentName") ||
-                (File(source).name == currentName)
-        }
-    }
+    internal fun getSnapshot() = snapshot
+    internal fun diagnosticsForFile(file: VirtualFile) = snapshot.forPath(file.path)
 
     internal fun parseDiagnosticsJson(rawJson: String): List<DreamShaderBridgeDiagnostic> {
         val root = DreamShaderJson.decodeOrNull<JsonElement>(rawJson) ?: return emptyList()

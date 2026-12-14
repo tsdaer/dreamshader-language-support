@@ -1,5 +1,6 @@
 package com.github.tsdaer.dreamshaderlanguagesupport.language.templates
 
+import com.github.tsdaer.dreamshaderlanguagesupport.language.bridge.DreamShaderLayout
 import com.github.tsdaer.dreamshaderlanguagesupport.language.core.DreamShaderBundle
 import com.github.tsdaer.dreamshaderlanguagesupport.language.packages.DreamShaderPackageNotifier
 import com.github.tsdaer.dreamshaderlanguagesupport.language.ui.DreamShaderUi
@@ -31,7 +32,7 @@ class DreamShaderCreateMaterial2TemplateAction : DumbAwareAction() {
             project,
             DreamShaderBundle.message("templates.dialog.material2.title"),
             DreamShaderBundle.message("templates.dialog.material2.input"),
-            "DShader/Materials/M_NewMaterial.dss"
+            "${DreamShaderLayout.source(project)}/Materials/M_NewMaterial.dss"
         ) ?: return
 
         val result = DreamShaderTemplateService(project).createMaterial2Template(input)
@@ -54,7 +55,7 @@ class DreamShaderCreateFunction2TemplateAction : DumbAwareAction() {
             project,
             DreamShaderBundle.message("templates.dialog.function2.title"),
             DreamShaderBundle.message("templates.dialog.function2.input"),
-            "DShader/Functions/MF_NewFunction.dss"
+            "${DreamShaderLayout.source(project)}/Functions/MF_NewFunction.dss"
         ) ?: return
 
         val result = DreamShaderTemplateService(project).createFunction2Template(input)
@@ -97,7 +98,7 @@ class DreamShaderCreateMaterialTemplateAction : DumbAwareAction() {
             project,
             DreamShaderBundle.message("templates.dialog.material.title"),
             DreamShaderBundle.message("templates.dialog.material.input"),
-            "DShader/Materials/NewMaterial.dsm"
+            "${DreamShaderLayout.source(project)}/Materials/NewMaterial.dsm"
         ) ?: return
 
         val result = DreamShaderTemplateService(project).createMaterialTemplate(input)
@@ -120,7 +121,7 @@ class DreamShaderCreateFunctionTemplateAction : DumbAwareAction() {
             project,
             DreamShaderBundle.message("templates.dialog.function.title"),
             DreamShaderBundle.message("templates.dialog.function.input"),
-            "DShader/Functions/NewFunction.dsf"
+            "${DreamShaderLayout.source(project)}/Functions/NewFunction.dsf"
         ) ?: return
 
         val result = DreamShaderTemplateService(project).createFunctionTemplate(input)
@@ -143,7 +144,7 @@ class DreamShaderCreateHeaderTemplateAction : DumbAwareAction() {
             project,
             DreamShaderBundle.message("templates.dialog.header.title"),
             DreamShaderBundle.message("templates.dialog.header.input"),
-            "DShader/Headers/Common.dsh"
+            "${DreamShaderLayout.source(project)}/Headers/Common.dsh"
         ) ?: return
 
         val result = DreamShaderTemplateService(project).createHeaderTemplate(input)
@@ -166,7 +167,7 @@ class DreamShaderCreateTextureSampleTemplateAction : DumbAwareAction() {
             project,
             DreamShaderBundle.message("templates.dialog.texture.title"),
             DreamShaderBundle.message("templates.dialog.texture.input"),
-            "DShader/Materials/TextureSample.dsm"
+            "${DreamShaderLayout.source(project)}/Materials/TextureSample.dsm"
         ) ?: return
 
         val result = DreamShaderTemplateService(project).createTextureSampleTemplate(input)
@@ -189,7 +190,7 @@ class DreamShaderCreateNoiseMaterialTemplateAction : DumbAwareAction() {
             project,
             DreamShaderBundle.message("templates.dialog.noise.title"),
             DreamShaderBundle.message("templates.dialog.noise.input"),
-            "DShader/Materials/NoiseMaterial.dsm"
+            "${DreamShaderLayout.source(project)}/Materials/NoiseMaterial.dsm"
         ) ?: return
 
         val result = DreamShaderTemplateService(project).createNoiseMaterialTemplate(input)

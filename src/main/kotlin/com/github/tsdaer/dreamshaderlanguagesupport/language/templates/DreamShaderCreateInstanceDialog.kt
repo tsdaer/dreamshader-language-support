@@ -1,5 +1,6 @@
 package com.github.tsdaer.dreamshaderlanguagesupport.language.templates
 
+import com.github.tsdaer.dreamshaderlanguagesupport.language.bridge.DreamShaderLayout
 import com.github.tsdaer.dreamshaderlanguagesupport.language.core.DreamShaderBundle
 import com.github.tsdaer.dreamshaderlanguagesupport.language.ui.DreamShaderUi
 import com.intellij.openapi.project.Project
@@ -14,7 +15,7 @@ import javax.swing.JPanel
 internal class DreamShaderCreateInstanceDialog(
     private val project: Project
 ) : DialogWrapper(project) {
-    private val pathField = JBTextField("DShader/Instances/MI_NewInstance.dsi")
+    private val pathField = JBTextField("${DreamShaderLayout.source(project)}/Instances/MI_NewInstance.dsi")
     private val parentField = JBTextField()
 
     init {

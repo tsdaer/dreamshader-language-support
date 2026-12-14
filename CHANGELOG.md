@@ -2,6 +2,22 @@
 
 # dreamshader-language-support Changelog
 
+## [2.6.0] - 2026-12-14
+
+### Added
+
+- Support DreamShader 2.3.0 project and plugin source roots, custom Unreal source directories and the legacy DShader layout.
+- Read shader.db diagnostics, settings, node catalogs, symbol indices and previews. Route requests and heartbeat checks to the active Bridge directory.
+- Include all 850 active diagnostic templates from the 2.3.0 JSON catalog. Keep documentation available for legacy DSH8318 reports.
+
+### Fixed
+
+- Read Code Vision declarations under the platform read lock and resolve instance parents through the source index.
+- Reload material settings when the Unreal project root changes.
+- Isolate diagnostics by path, display information messages consistently and refresh changed data in the background.
+- Drain dsc output while the process runs. Check, format, index, migration and configured Bridge commands run outside the UI thread.
+- Allow .dss and .dsi material previews and reload rendered images even when their file name stays the same.
+
 ## [2.5.2] - 2026-11-07
 
 ### Fixed

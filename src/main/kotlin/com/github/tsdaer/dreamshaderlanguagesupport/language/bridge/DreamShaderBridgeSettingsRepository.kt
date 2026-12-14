@@ -33,25 +33,31 @@ private data class SettingMappingDto(
 /**
  * Bridge 设置仓库（项目级服务）。
  *
- * 读取 `Saved/DreamShader/Bridge/settings.json`，解析 `mappings` 下按设置键
+ * 读取 shader.db 中的 settings 文档或旧版 settings.json，解析 `mappings` 下按设置键
  * （ShadingModel / BlendMode / MaterialDomain 等）分组的枚举映射。
  * 解析结果按小写键缓存，供补全与诊断作为「优先来源」使用，缺失时回退到硬编码默认值。
  */
 @Service(Service.Level.PROJECT)
 class DreamShaderBridgeSettingsRepository(private val project: Project) {
-    @Volatile
-    private var mappings: Map<String, List<DreamShaderSettingMapping>> = emptyMap()
+    private data class Snapshot(
+        val root: String?,
+        val path: String?,
+        val revision: String?,
+        val mappings: Map<String, List<DreamShaderSettingMapping>>
+    )
 
     @Volatile
-    private var loadedFromPath: String? = null
+    private var snapshot: Snapshot? = null
 
-    @Volatile
-    private var loaded: Boolean = false
+    private fun current(): Map<String, List<DreamShaderSettingMapping>> {
+        val cached = snapshot
+        return if (cached != null && cached.root == DreamShaderLayout.root(project)) cached.mappings
+        else refresh(null)
+    }
 
     /** 按设置键（小写）返回 Bridge 提供的枚举映射，未加载或缺失时为空。 */
     internal fun mappingsForKey(key: String): List<DreamShaderSettingMapping> {
-        if (!loaded) refresh(null)
-        return mappings[key.lowercase(Locale.ROOT)].orEmpty()
+        return current()[key.lowercase(Locale.ROOT)].orEmpty()
     }
 
     /** 按设置键（小写）返回 Bridge 提供的合法别名集合，未提供时为空。 */
@@ -67,41 +73,42 @@ class DreamShaderBridgeSettingsRepository(private val project: Project) {
 
     /** 返回映射列表中包含给定别名（大小写不敏感）的所有设置键（小写）。 */
     internal fun keysContainingAlias(alias: String): List<String> {
-        if (!loaded) refresh(null)
         if (alias.isBlank()) return emptyList()
-        return mappings.entries
+        return current().entries
             .filter { (_, list) -> list.any { it.alias.equals(alias, ignoreCase = true) } }
             .map { it.key }
     }
 
-    /** 标记缓存失效，下次访问时强制重读 `settings.json`（供 VFS 监听调用）。 */
+    @Synchronized
     internal fun invalidate() {
-        loaded = false
+        snapshot = null
     }
 
-    internal fun getLoadedFromPath(): String? = loadedFromPath
+    internal fun getLoadedFromPath(): String? = snapshot?.path
 
+    @Synchronized
     internal fun refresh(activeFile: VirtualFile?): Map<String, List<DreamShaderSettingMapping>> {
-        loaded = true
-        val bridgeDirectory = DreamShaderBridgePathResolver.resolveBridgeDirectory(project, activeFile)
-        if (bridgeDirectory.isNullOrBlank()) {
-            mappings = emptyMap()
-            loadedFromPath = null
+        val layout = DreamShaderBridgePathResolver.layout(project, activeFile)
+        if (layout == null) {
+            snapshot = null
+            return emptyMap()
+        }
+        val database = layout.database
+        if (database != null) {
+            val store = project.getService(DreamShaderBridgeStore::class.java)
+            val stamp = store.revisions(database)?.manifests
+            val cached = snapshot?.takeIf { it.path == database }
+            if (stamp != null && cached?.revision == stamp) return cached.mappings
+            val json = store.document(database, "settings")
+            val mappings = json?.let(::parseSettingsJson).orEmpty()
+            snapshot = if (stamp != null) Snapshot(layout.root, database, stamp, mappings) else null
             return mappings
         }
-        val settingsFilePath = "$bridgeDirectory/settings.json"
-        loadedFromPath = settingsFilePath
-        val vf: VirtualFile? = LocalFileSystem.getInstance().findFileByPath(settingsFilePath)
-        if (vf == null || !vf.isValid || vf.isDirectory) {
-            mappings = emptyMap()
-            return mappings
-        }
-        val rawText = runCatching { String(vf.contentsToByteArray(), StandardCharsets.UTF_8) }
-            .getOrElse {
-                mappings = emptyMap()
-                return mappings
-            }
-        mappings = parseSettingsJson(rawText)
+        val path = "${layout.directory}/settings.json"
+        val vf = LocalFileSystem.getInstance().findFileByPath(path)?.takeIf { it.isValid && !it.isDirectory }
+        val raw = runCatching { vf?.contentsToByteArray()?.toString(StandardCharsets.UTF_8) }.getOrNull()
+        val mappings = raw?.let(::parseSettingsJson).orEmpty()
+        snapshot = Snapshot(layout.root, path, null, mappings)
         return mappings
     }
 

@@ -18,7 +18,7 @@ import java.awt.Desktop
 import java.io.File
 
 private const val DREAMSHADER_NOTIFICATIONS = "DreamShader Notifications"
-private val DREAMSHADER_EXTENSIONS = setOf("dsm", "dsf", "dsh")
+private val DREAMSHADER_EXTENSIONS = DreamShaderBridgeRefresh.SOURCE_EXTENSIONS
 
 /**
  * Bridge 动作测试钩子。
@@ -91,18 +91,18 @@ private fun executeBridgeCommand(
     commandTemplate: String,
     activeFilePath: String?,
     bridgeDirectoryPath: String?
-): DreamShaderBridgeCommandResult {
-    return DreamShaderBridgeActionTestHooks.commandExecutor?.invoke(
-        project,
-        commandTemplate,
-        activeFilePath,
-        bridgeDirectoryPath
-    ) ?: DreamShaderBridgeCommandExecutor.execute(
-        project = project,
-        commandTemplate = commandTemplate,
-        activeFilePath = activeFilePath,
-        bridgeDirectoryPath = bridgeDirectoryPath
-    )
+) {
+    val title = DreamShaderBundle.message("bridge.title")
+    runBridgeTask(project, title, {
+        DreamShaderBridgeActionTestHooks.commandExecutor?.invoke(project, commandTemplate, activeFilePath, bridgeDirectoryPath)
+            ?: DreamShaderBridgeCommandExecutor.execute(project, commandTemplate, activeFilePath, bridgeDirectoryPath)
+    }) { result ->
+        if (result.success) {
+            DreamShaderBridgeNotifier.info(project, title, result.message)
+        } else {
+            DreamShaderBridgeNotifier.error(project, title, result.message)
+        }
+    }
 }
 
 private fun openBridgeDirectory(directory: File) {
@@ -154,8 +154,12 @@ class DreamShaderRefreshBridgeDiagnosticsAction : DumbAwareAction() {
     override fun actionPerformed(e: AnActionEvent) {
         val project = e.project ?: return
         val activeFile = activeDreamShaderFile(project, e)
-        val repository = project.getService(DreamShaderBridgeDiagnosticsRepository::class.java)
-        val snapshot = repository.refresh(activeFile)
+        project.getService(DreamShaderBridgeRefresh::class.java).request(activeFile) { snapshot ->
+            showResult(project, snapshot)
+        }
+    }
+
+    private fun showResult(project: Project, snapshot: DreamShaderBridgeDiagnosticsSnapshot) {
         val path = snapshot.loadedFromPath ?: DreamShaderBundle.message("bridge.toolwindow.unresolvedPath")
         val title = DreamShaderBundle.message("bridge.title")
         if (snapshot.diagnostics.isEmpty()) {
@@ -166,11 +170,12 @@ class DreamShaderRefreshBridgeDiagnosticsAction : DumbAwareAction() {
             )
             return
         }
-        DreamShaderBridgeNotifier.warning(
-            project,
-            title,
-            DreamShaderBundle.message("bridge.notification.refreshedCount", path, snapshot.diagnostics.size)
-        )
+        val text = DreamShaderBundle.message("bridge.notification.refreshedCount", path, snapshot.diagnostics.size)
+        when {
+            snapshot.errors > 0 -> DreamShaderBridgeNotifier.error(project, title, text)
+            snapshot.warnings > 0 -> DreamShaderBridgeNotifier.warning(project, title, text)
+            else -> DreamShaderBridgeNotifier.info(project, title, text)
+        }
     }
 }
 
@@ -249,6 +254,13 @@ class DreamShaderOpenBridgeDiagnosticsFileAction : DumbAwareAction() {
             return
         }
 
+        if (DreamShaderBridgePathResolver.layout(project, activeFile)?.database != null) {
+            // Never open a live SQLite file as text. Present its diagnostic rows in the plugin panel.
+            com.intellij.openapi.wm.ToolWindowManager.getInstance(project)
+                .getToolWindow("DreamShader Bridge Diagnostics")?.activate(null)
+            project.getService(DreamShaderBridgeRefresh::class.java).request(activeFile)
+            return
+        }
         val diagnosticsPath = "${bridgeDir.trimEnd('/', '\\')}/diagnostics.json".replace('\\', '/')
         val vf = LocalFileSystem.getInstance().findFileByPath(diagnosticsPath)
         if (vf == null || !vf.isValid || vf.isDirectory) {
@@ -280,10 +292,14 @@ class DreamShaderOpenFirstBridgeDiagnosticLocationAction : DumbAwareAction() {
 
     override fun actionPerformed(e: AnActionEvent) {
         val project = e.project ?: return
-        val title = DreamShaderBundle.message("bridge.title")
         val activeFile = activeDreamShaderFile(project, e)
-        val repository = project.getService(DreamShaderBridgeDiagnosticsRepository::class.java)
-        val snapshot = repository.refresh(activeFile)
+        project.getService(DreamShaderBridgeRefresh::class.java).request(activeFile) { snapshot ->
+            showResult(project, snapshot)
+        }
+    }
+
+    private fun showResult(project: Project, snapshot: DreamShaderBridgeDiagnosticsSnapshot) {
+        val title = DreamShaderBundle.message("bridge.title")
         val first = snapshot.diagnostics.firstOrNull()
         if (first == null) {
             DreamShaderBridgeNotifier.info(
@@ -351,17 +367,12 @@ class DreamShaderRecompileCurrentAction : DumbAwareAction() {
             return
         }
         val bridgeDir = DreamShaderBridgePathResolver.resolveBridgeDirectory(project, activeFile)
-        val result = executeBridgeCommand(
+        executeBridgeCommand(
             project = project,
             commandTemplate = template,
             activeFilePath = activeFile.path.replace('\\', '/'),
             bridgeDirectoryPath = bridgeDir
         )
-        if (result.success) {
-            DreamShaderBridgeNotifier.info(project, title, result.message)
-        } else {
-            DreamShaderBridgeNotifier.error(project, title, result.message)
-        }
     }
 }
 
@@ -388,17 +399,12 @@ class DreamShaderRecompileAllAction : DumbAwareAction() {
             return
         }
         val bridgeDir = DreamShaderBridgePathResolver.resolveBridgeDirectory(project, activeDreamShaderFile(project, e))
-        val result = executeBridgeCommand(
+        executeBridgeCommand(
             project = project,
             commandTemplate = template,
             activeFilePath = null,
             bridgeDirectoryPath = bridgeDir
         )
-        if (result.success) {
-            DreamShaderBridgeNotifier.info(project, title, result.message)
-        } else {
-            DreamShaderBridgeNotifier.error(project, title, result.message)
-        }
     }
 }
 
@@ -425,16 +431,11 @@ class DreamShaderCleanGeneratedShadersAction : DumbAwareAction() {
             return
         }
         val bridgeDir = DreamShaderBridgePathResolver.resolveBridgeDirectory(project, activeDreamShaderFile(project, e))
-        val result = executeBridgeCommand(
+        executeBridgeCommand(
             project = project,
             commandTemplate = template,
             activeFilePath = null,
             bridgeDirectoryPath = bridgeDir
         )
-        if (result.success) {
-            DreamShaderBridgeNotifier.info(project, title, result.message)
-        } else {
-            DreamShaderBridgeNotifier.error(project, title, result.message)
-        }
     }
 }

@@ -1,4 +1,7 @@
 package com.github.tsdaer.dreamshaderlanguagesupport.language.editor
+import com.github.tsdaer.dreamshaderlanguagesupport.language.bridge.DreamShaderBridgeLayout
+import com.github.tsdaer.dreamshaderlanguagesupport.language.bridge.DreamShaderBridgeStore
+import com.github.tsdaer.dreamshaderlanguagesupport.language.bridge.DreamShaderBridgePathResolver
 import com.github.tsdaer.dreamshaderlanguagesupport.language.core.DreamShaderJson
 import com.github.tsdaer.dreamshaderlanguagesupport.language.settings.DreamShaderProjectSettings
 import com.intellij.openapi.project.Project
@@ -63,7 +66,6 @@ internal data class DreamShaderMaterialAttribute(val name: String, val type: Str
  */
 internal object DreamShaderMaterialExpressionManifest {
     private const val BUNDLED_RESOURCE_PATH = "/messages/material-expression-manifest.json"
-    private const val BRIDGE_RELATIVE_DIR = "Saved/DreamShader/Bridge"
 
     /**
      * Bridge 目录下 material-expression catalog 的候选文件名，按优先级排列。
@@ -141,20 +143,26 @@ internal object DreamShaderMaterialExpressionManifest {
     })
     fun catalogEntries(project: Project?, explicitManifestPath: String?): List<DreamShaderMaterialExpressionInfo> {
         val settings = project?.getService(DreamShaderProjectSettings::class.java)?.state
-        val root = settings?.projectRoot?.takeIf { it.isNotBlank() } ?: project?.basePath.orEmpty()
-        val bridge = File(root, BRIDGE_RELATIVE_DIR)
+        val layout = project?.let { DreamShaderBridgePathResolver.layout(it, null) }
+        val database = layout?.database
+        val store = project?.getService(DreamShaderBridgeStore::class.java)
         val paths = listOfNotNull(explicitManifestPath, settings?.materialExpressionScanCachePath) +
-            (BRIDGE_MANIFEST_FILE_NAMES + BUILTIN_CATALOG_FILE_NAME + SUBSTRATE_BUILTINS_FILE_NAME).map { File(bridge, it).path }
-        val key = paths.joinToString("|")
-        val stamp = paths.joinToString("|") { path -> val f = File(path); "$path:${f.lastModified()}:${f.length()}:" +
-            (LocalFileSystem.getInstance().findFileByPath(f.path.replace('\\', '/'))?.modificationStamp ?: -1) }
+            if (layout == null || database != null) emptyList() else
+                (BRIDGE_MANIFEST_FILE_NAMES + BUILTIN_CATALOG_FILE_NAME + SUBSTRATE_BUILTINS_FILE_NAME)
+                    .map { File(layout.directory, it).path }
+        val key = paths.joinToString("|") + "|" + database
+        val version = database?.let { store?.revisions(it)?.manifests }
+        val stamp = paths.joinToString("|") { path -> val f = File(path); "$path:" + f.lastModified() + ":" + f.length() + ":" +
+            (LocalFileSystem.getInstance().findFileByPath(f.path.replace('\\', '/'))?.modificationStamp ?: -1) } + "|" + version
         catalogCache[key]?.takeIf { it.first == stamp }?.let { return it.second }
-        val result = computeCatalogEntries(project, explicitManifestPath)
-        catalogCache[key] = stamp to result
+        val result = computeCatalogEntries(project, explicitManifestPath, layout, store)
+        if (database == null || version != null) catalogCache[key] = stamp to result
         return result
     }
 
-    private fun computeCatalogEntries(project: Project?, explicitManifestPath: String?): List<DreamShaderMaterialExpressionInfo> {
+    private fun computeCatalogEntries(
+        project: Project?, explicitManifestPath: String?, layout: DreamShaderBridgeLayout?, store: DreamShaderBridgeStore?
+    ): List<DreamShaderMaterialExpressionInfo> {
         val merged = linkedMapOf<String, DreamShaderMaterialExpressionInfo>()
         fun add(entries: Iterable<DreamShaderMaterialExpressionInfo>) {
             entries.forEach { entry ->
@@ -167,11 +175,22 @@ internal object DreamShaderMaterialExpressionManifest {
         }
 
         add(readCatalogEntriesFromConfiguredPath(explicitManifestPath))
-        // 2.0 binder 目录（`dreamshader-builtin-catalog.json`）：引擎反射产物，权威度高于
-        // 1.x 的 `material-expressions.json`，但低于用户显式配置的 manifest。
-        add(readBuiltinCatalogFromBridge(project))
-        add(readCatalogEntriesFromBridgeManifest(project))
-        add(readSubstrateBuiltinsFromBridge(project))
+        fun document(name: String, legacyName: String): String? {
+            if (layout == null) return null
+            if (layout.database != null) return store?.document(layout.database, name)
+            val file = LocalFileSystem.getInstance().findFileByPath(layout.directory + "/" + legacyName) ?: return null
+            return runCatching { String(file.contentsToByteArray(), StandardCharsets.UTF_8) }.getOrNull()
+        }
+        document("builtin-catalog", BUILTIN_CATALOG_FILE_NAME)?.let {
+            add(DreamShaderBuiltinCatalogManifest.parseCatalogEntries(it, DreamShaderMaterialExpressionSource.BRIDGE_BUILTIN_CATALOG))
+        }
+        for (name in BRIDGE_MANIFEST_FILE_NAMES) {
+            val raw = document("material-expressions", name)
+            val entries = raw?.let { parseCatalogEntries(it, DreamShaderMaterialExpressionSource.BRIDGE_MANIFEST) }.orEmpty()
+            add(entries)
+            if (layout?.database != null || entries.isNotEmpty()) break
+        }
+        document("substrate-builtins", SUBSTRATE_BUILTINS_FILE_NAME)?.let { add(parseSubstrateBuiltins(it)) }
         add(readCatalogEntriesFromScanCache(project))
         add(bundledEntries)
         return merged.values.distinct()
@@ -200,67 +219,6 @@ internal object DreamShaderMaterialExpressionManifest {
             )
         }
             .getOrDefault(emptyList())
-    }
-
-    /**
-     * 读取 `Saved/DreamShader/Bridge/dreamshader-builtin-catalog.json`（2.0 绑定器节点目录）。
-     * schema/版本不符时静默降级（返回空，合并链落到下一数据源），见架构红线 6.4.6。
-     */
-    private fun readBuiltinCatalogFromBridge(project: Project?): List<DreamShaderMaterialExpressionInfo> {
-        if (project == null) return emptyList()
-        val settings = project.getService(DreamShaderProjectSettings::class.java)?.state
-        val root = settings?.projectRoot?.takeIf { it.isNotBlank() } ?: project.basePath
-        if (root.isNullOrBlank()) return emptyList()
-        val vf = LocalFileSystem.getInstance()
-            .findFileByPath(File(File(root, BRIDGE_RELATIVE_DIR), BUILTIN_CATALOG_FILE_NAME).path)
-            ?: return emptyList()
-        if (!vf.isValid || vf.isDirectory) return emptyList()
-        return runCatching {
-            DreamShaderBuiltinCatalogManifest.parseCatalogEntries(
-                rawJson = String(vf.contentsToByteArray(), StandardCharsets.UTF_8),
-                source = DreamShaderMaterialExpressionSource.BRIDGE_BUILTIN_CATALOG
-            )
-        }.getOrDefault(emptyList())
-    }
-
-    private fun readCatalogEntriesFromBridgeManifest(project: Project?): List<DreamShaderMaterialExpressionInfo> {        if (project == null) return emptyList()
-        val settings = project.getService(DreamShaderProjectSettings::class.java)?.state
-        val root = settings?.projectRoot?.takeIf { it.isNotBlank() } ?: project.basePath
-        if (root.isNullOrBlank()) return emptyList()
-        val bridgeDir = File(root, BRIDGE_RELATIVE_DIR)
-        for (fileName in BRIDGE_MANIFEST_FILE_NAMES) {
-            val vf = LocalFileSystem.getInstance()
-                .findFileByPath(File(bridgeDir, fileName).path)
-                ?: continue
-            if (!vf.isValid || vf.isDirectory) continue
-            val entries = runCatching {
-                parseCatalogEntries(
-                    rawJson = String(vf.contentsToByteArray(), StandardCharsets.UTF_8),
-                    source = DreamShaderMaterialExpressionSource.BRIDGE_MANIFEST
-                )
-            }.getOrDefault(emptyList())
-            if (entries.isNotEmpty()) return entries
-        }
-        return emptyList()
-    }
-
-    /**
-     * Reads `Saved/DreamShader/Bridge/substrate-builtins.json` and maps each builtin
-     * to a catalog entry under the `Substrate` namespace, so `Substrate.*` completion,
-     * signature help, and hover share the same pipeline as `UE.*`.
-     */
-    private fun readSubstrateBuiltinsFromBridge(project: Project?): List<DreamShaderMaterialExpressionInfo> {
-        if (project == null) return emptyList()
-        val settings = project.getService(DreamShaderProjectSettings::class.java)?.state
-        val root = settings?.projectRoot?.takeIf { it.isNotBlank() } ?: project.basePath
-        if (root.isNullOrBlank()) return emptyList()
-        val vf = LocalFileSystem.getInstance()
-            .findFileByPath(File(File(root, BRIDGE_RELATIVE_DIR), SUBSTRATE_BUILTINS_FILE_NAME).path)
-            ?: return emptyList()
-        if (!vf.isValid || vf.isDirectory) return emptyList()
-        return runCatching {
-            parseSubstrateBuiltins(String(vf.contentsToByteArray(), StandardCharsets.UTF_8))
-        }.getOrDefault(emptyList())
     }
 
     internal fun parseSubstrateBuiltins(rawJson: String): List<DreamShaderMaterialExpressionInfo> {

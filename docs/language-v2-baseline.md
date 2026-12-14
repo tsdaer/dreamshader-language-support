@@ -1,7 +1,10 @@
 # DreamShaderLang 2.x Baseline
 
-Current compatibility is pinned to DreamShader **v2.2.0**, commit `b5169970e3e8fb75199b1c0cef17d213ca3a3573`, for plugin 2.5.1. Both the 2.x and compiler-supported 1.x dialects remain available.
+Current compatibility is pinned to DreamShader **v2.3.0**, commit `9456c0d45f6f2fbba25fc36c84256199cc1a8e00`, for plugin 2.6.0. Both the 2.x and compiler-supported 1.x dialects remain available.
 
+- Follow the [DreamSource layout](https://github.com/TypeDreamMoon/DreamShader/blob/v2.3.0/Docs/settings/project.md#dreamsource-layout) independently for the project and each plugin. An explicit Rider source directory overrides automatic discovery.
+- Read [shader.db](https://github.com/TypeDreamMoon/DreamShader/blob/v2.3.0/Docs/tools/bridge.md#shaderdb) independently of source layout. A 2.3 editor may use a legacy source directory. Empty diagnostic rows clear old findings.
+- Regenerate the bundled templates with `python scripts/generate_dsh_codes.py --upstream <checkout> --source "DreamShader 2.3.0 @9456c0d45f6f2fbba25fc36c84256199cc1a8e00"`. DSH8318 remains available for historical lookups only.
 - Shared file pragmas `nogeneration`, `disable_warning` and `disable_error` preserve legacy parsing. The editor completes diagnostic codes by severity. Bridge diagnostics remain authoritative, including errors that the compiler had to re-report.
 - A `.dss` call written `Ns::Fn(...)` resolves 1.x functions in its include closure, including legacy blocks within mixed headers. Completion, Go to Declaration and parameter hints preserve the qualified spelling.
 - Generation completions follow [Package assets](https://github.com/TypeDreamMoon/DreamShader/blob/v2.2.0/Docs/tools/packages.md#package-assets). Unreal handles generation and the [NoGeneration](https://github.com/TypeDreamMoon/DreamShader/blob/v2.2.0/Docs/generation/no-generation.md) skip rules. Custom Pass `.dsp` support is deferred.

@@ -687,7 +687,15 @@ class DreamShaderSettingsConfigurable(
      */
     private fun refreshBridgeStatusHint() {
         val label = bridgeStatusLabel ?: return
-        val bridgeDir = DreamShaderBridgePathResolver.resolveBridgeDirectory(project, null)
+        val layout = DreamShaderBridgePathResolver.layout(project, null)
+        if (layout?.database != null) {
+            val databaseStatus = if (File(layout.database).isFile) "✓" else "✗"
+            val status = if (File(layout.directory, "status.json").isFile) "✓" else "✗"
+            label.text = DreamShaderBundle.message("settings.bridgeStatus.detected",
+                layout.directory, "shader.db $databaseStatus  ·  status.json $status")
+            return
+        }
+        val bridgeDir = layout?.directory
         if (bridgeDir.isNullOrBlank() || !File(bridgeDir).isDirectory) {
             label.text = DreamShaderBundle.message("settings.bridgeStatus.notDetected")
             return

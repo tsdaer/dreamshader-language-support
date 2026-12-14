@@ -1,6 +1,6 @@
 package com.github.tsdaer.dreamshaderlanguagesupport.language.editor
 
-import com.github.tsdaer.dreamshaderlanguagesupport.language.settings.DreamShaderProjectSettings
+import com.github.tsdaer.dreamshaderlanguagesupport.language.bridge.DreamShaderLayout
 import com.intellij.ide.actions.DumbAwareCopyPathProvider
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.project.Project
@@ -10,29 +10,21 @@ import java.util.Locale
 /**
  * Language-aware Copy Path (D6): the Copy Reference popup offers the project-relative
  * file path for DreamShader sources, and the engine asset path (`/Game/...`) for files
- * living under the project's source root (default `DShader/`, upstream Content Browser
+ * living under the project's source root (default `DreamSource/Shader/`, upstream Content Browser
  * convention - see `Docs/tools/material-browser.md`).
  */
 class DreamShaderCopyPathProvider : DumbAwareCopyPathProvider() {
     override fun getPathToElement(project: Project, virtualFile: VirtualFile?, editor: Editor?): String? {
         val file = virtualFile ?: return null
         return copyPathFor(
-            projectBasePath = project.basePath,
-            sourceDirectorySetting = sourceDirectorySetting(project),
+            projectBasePath = DreamShaderLayout.root(project),
+            sourceDirectorySetting = DreamShaderLayout.source(project),
             fileUrl = file.path,
             extension = file.extension,
         ) ?: return null
     }
 
-    private fun sourceDirectorySetting(project: Project): String {
-        val configured = project.getService(DreamShaderProjectSettings::class.java)?.state
-            ?.sourceDirectory?.trim().orEmpty()
-        return configured.ifBlank { DEFAULT_SOURCE_DIRECTORY }
-    }
-
     companion object {
-        internal const val DEFAULT_SOURCE_DIRECTORY = "DShader"
-
         /** Registered DreamShader source extensions (mirrors the `extensions=` list in plugin.xml). */
         private val SOURCE_EXTENSIONS = setOf("dsm", "dsf", "dsh", "dss", "dsi")
 
@@ -57,7 +49,7 @@ class DreamShaderCopyPathProvider : DumbAwareCopyPathProvider() {
                 ?.let { "$it/${sourceDirectorySetting.trim('/')}" }
             if (sourceRoot != null && normalizedPath.startsWith("$sourceRoot/")) {
                 val relativeDirs = normalizedPath.removePrefix("$sourceRoot/")
-                    .substringBeforeLast('/')
+                    .substringBeforeLast('/', "")
                 val relative = relativeDirs.takeIf { it.isNotBlank() && it != normalizedPath }?.let { "$it/" }.orEmpty()
                 return "/Game/$relative$fileStem"
             }

@@ -1,8 +1,8 @@
 package com.github.tsdaer.dreamshaderlanguagesupport.language.packages
 
+import com.github.tsdaer.dreamshaderlanguagesupport.language.bridge.DreamShaderLayout
 import com.github.tsdaer.dreamshaderlanguagesupport.language.core.DreamShaderBundle
 import com.github.tsdaer.dreamshaderlanguagesupport.language.core.DreamShaderJson
-import com.github.tsdaer.dreamshaderlanguagesupport.language.settings.DreamShaderProjectSettings
 import com.intellij.openapi.project.Project
 import kotlinx.serialization.Serializable
 import java.nio.charset.StandardCharsets
@@ -218,22 +218,25 @@ internal class DreamShaderPackageManager(
     }
 
     private fun ensurePackagesRoot(): Path {
-        val basePath = project.basePath ?: error("project base path is null")
-        val settings = project.getService(DreamShaderProjectSettings::class.java)?.state
-        val sourceDir = settings?.sourceDirectory?.trim().orEmpty().ifBlank { "DShader" }.trimStart('/').trimEnd('/')
+        val basePath = DreamShaderLayout.root(project) ?: error("project base path is null")
+        val sourceDir = DreamShaderLayout.source(project, basePath)
         return Path.of(basePath).resolve(sourceDir).resolve("Packages")
     }
 
     private fun resolveProjectPath(relativeOrAbsolute: String): Path {
-        val normalized = relativeOrAbsolute.replace('\\', '/')
+        var normalized = relativeOrAbsolute.replace('\\', '/')
+        // A migrated lock may still spell the old project-relative install location.
+        if (normalized.startsWith("DShader/Packages/")) {
+            normalized = DreamShaderLayout.source(project) + normalized.removePrefix("DShader")
+        }
         val asPath = runCatching { Path.of(normalized) }.getOrNull()
         if (asPath != null && asPath.isAbsolute) return asPath
-        val basePath = project.basePath ?: error("project base path is null")
+        val basePath = DreamShaderLayout.root(project) ?: error("project base path is null")
         return Path.of(basePath).resolve(normalized)
     }
 
     private fun toRelativeProjectPath(path: Path): String {
-        val basePath = project.basePath ?: error("project base path is null")
+        val basePath = DreamShaderLayout.root(project) ?: error("project base path is null")
         return Path.of(basePath).toAbsolutePath().normalize()
             .relativize(path.toAbsolutePath().normalize())
             .toString()
@@ -297,9 +300,8 @@ internal class DreamShaderPackageManager(
     }
 
     private fun lockFilePath(): Path {
-        val basePath = project.basePath ?: error("project base path is null")
-        val settings = project.getService(DreamShaderProjectSettings::class.java)?.state
-        val sourceDir = settings?.sourceDirectory?.trim().orEmpty().ifBlank { "DShader" }.trimStart('/').trimEnd('/')
+        val basePath = DreamShaderLayout.root(project) ?: error("project base path is null")
+        val sourceDir = DreamShaderLayout.source(project, basePath)
         return Path.of(basePath).resolve(sourceDir).resolve("dreamshader.lock.json")
     }
 

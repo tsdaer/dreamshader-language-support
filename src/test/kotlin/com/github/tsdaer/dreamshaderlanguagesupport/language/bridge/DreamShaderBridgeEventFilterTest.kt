@@ -56,4 +56,14 @@ class DreamShaderBridgeEventFilterTest {
             DreamShaderBridgeEventFilter.isBridgeFileEvent("I:\\Proj\\Saved\\DreamShader\\Bridge\\Preview\\f.png")
         )
     }
+
+    @Test
+    fun dreamSourceArtifactsTriggerRefresh() {
+        val dir = "I:/Project/Intermediate/DreamSource/"
+        for (artifact in listOf("shader.db", "shader.db-wal", "Shader/Bridge/status.json", "Shader/Preview/a.png")) {
+            assertTrue(DreamShaderBridgeEventFilter.isBridgeFileEvent(dir + artifact))
+        }
+        assertFalse(DreamShaderBridgeEventFilter.isBridgeFileEvent(dir + "Shader/Bridge/Requests/a.json"))
+        assertFalse(DreamShaderBridgeEventFilter.isBridgeFileEvent(dir + "shader.db-shm"))
+    }
 }

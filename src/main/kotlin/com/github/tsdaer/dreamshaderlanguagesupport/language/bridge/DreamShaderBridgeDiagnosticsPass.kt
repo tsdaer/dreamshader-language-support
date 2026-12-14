@@ -6,7 +6,6 @@ import com.github.tsdaer.dreamshaderlanguagesupport.language.core.DreamShaderDsh
 import com.github.tsdaer.dreamshaderlanguagesupport.language.core.DreamShaderDshCodeEntry
 import com.github.tsdaer.dreamshaderlanguagesupport.language.core.DreamShaderPsiFile
 import com.intellij.lang.annotation.AnnotationHolder
-import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.openapi.util.TextRange
 import com.intellij.openapi.util.text.StringUtil
 
@@ -19,21 +18,19 @@ import com.intellij.openapi.util.text.StringUtil
 internal object DreamShaderBridgeDiagnosticsPass {
     fun annotate(file: DreamShaderPsiFile, holder: AnnotationHolder) {
         val repository = file.project.getService(DreamShaderBridgeDiagnosticsRepository::class.java) ?: return
-        repository.refresh(file.virtualFile)
         val diagnostics = file.virtualFile?.let { repository.diagnosticsForFile(it) }.orEmpty()
+        val document = file.viewProvider.document ?: return
         diagnostics.forEach { diagnostic ->
             val lineIndex = (diagnostic.line - 1).coerceAtLeast(0)
             val columnIndex = (diagnostic.column - 1).coerceAtLeast(0)
-            val lineStartOffset = lineStartOffset(file.text, lineIndex)
-            val start = (lineStartOffset + columnIndex).coerceIn(0, file.textLength)
-            val end = (start + 1).coerceAtMost(file.textLength)
+            if (lineIndex >= document.lineCount) return@forEach
+            val lineStart = document.getLineStartOffset(lineIndex)
+            val lineEnd = document.getLineEndOffset(lineIndex)
+            val start = lineStart + columnIndex.coerceAtMost((lineEnd - lineStart - 1).coerceAtLeast(0))
+            val end = (start + 1).coerceAtMost(document.textLength)
             if (start >= end) return@forEach
 
-            val severity = when (diagnostic.severity.lowercase()) {
-                "warning", "warn" -> HighlightSeverity.WARNING
-                "info", "information" -> HighlightSeverity.INFORMATION
-                else -> HighlightSeverity.ERROR
-            }
+            val severity = diagnostic.level.highlight
             val code = diagnostic.code?.takeIf { it.isNotBlank() }
                 ?: DreamShaderDshCodeCatalog.firstCodeIn(diagnostic.message)
             val entry = DreamShaderDshCodeCatalog.lookup(code)
@@ -87,15 +84,4 @@ internal object DreamShaderBridgeDiagnosticsPass {
 
     private fun displayMessageOf(diagnostic: DreamShaderBridgeDiagnostic, code: String?): String =
         code?.let { "[$it] ${diagnostic.message}" } ?: diagnostic.message
-
-    private fun lineStartOffset(text: String, lineIndex: Int): Int {
-        if (lineIndex <= 0) return 0
-        var currentLine = 0
-        var offset = 0
-        while (offset < text.length && currentLine < lineIndex) {
-            if (text[offset] == '\n') currentLine++
-            offset++
-        }
-        return offset.coerceIn(0, text.length)
-    }
 }

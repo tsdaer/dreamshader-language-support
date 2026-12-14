@@ -31,7 +31,7 @@ private data class DreamShaderDshCodeFile(
 /**
  * Read-only lookup over the bundled DSH diagnostic-code catalog
  * (`messages/dreamshader-dsh-codes.json`, generated from the upstream
- * `Docs/diagnostics/README.md` by `scripts/generate_dsh_codes.py`).
+ * `Docs/diagnostics/codes.json` by `scripts/generate_dsh_codes.py`).
  *
  * The catalog is static bundled data: a schema mismatch degrades to an empty
  * catalog (no lookups, no crash), matching the bridge-artifact red line.
@@ -43,7 +43,13 @@ internal object DreamShaderDshCodeCatalog {
 
     /** Upstream docs are browsable on GitHub; [DreamShaderDshCodeEntry.docAnchor] is appended. */
     const val UPSTREAM_DOCS_BASE_URL: String =
-        "https://github.com/TypeDreamMoon/DreamShader/blob/v2.2.0/Docs/diagnostics/"
+        "https://github.com/TypeDreamMoon/DreamShader/blob/v2.3.0/Docs/diagnostics/"
+
+    // Keep old Bridge messages navigable without proposing a retired code in pragmas.
+    private val retired = DreamShaderDshCodeEntry(
+        "DSH8318", "error", "DreamShader 2.2 cannot bind View in a BeginView HLSL pass.",
+        "DSH8xxx.md#dsh8318"
+    )
 
     private val cache = AtomicReference<Map<String, DreamShaderDshCodeEntry>?>(null)
 
@@ -51,11 +57,11 @@ internal object DreamShaderDshCodeCatalog {
 
     fun lookup(code: String?): DreamShaderDshCodeEntry? {
         val normalized = code?.trim()?.uppercase() ?: return null
-        return codesByCode()[normalized]
+        return codesByCode()[normalized] ?: retired.takeIf { it.code == normalized }
     }
 
     fun documentationUrl(entry: DreamShaderDshCodeEntry): String =
-        UPSTREAM_DOCS_BASE_URL + entry.docAnchor
+        (if (entry == retired) UPSTREAM_DOCS_BASE_URL.replace("v2.3.0", "v2.2.0") else UPSTREAM_DOCS_BASE_URL) + entry.docAnchor
 
     fun matching(prefix: String, severity: String): List<DreamShaderDshCodeEntry> =
         codesByCode().values.filter { it.severity.equals(severity, ignoreCase = true) && it.code.startsWith(prefix, ignoreCase = true) }

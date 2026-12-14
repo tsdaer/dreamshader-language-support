@@ -1,8 +1,8 @@
 package com.github.tsdaer.dreamshaderlanguagesupport.language.templates
 
+import com.github.tsdaer.dreamshaderlanguagesupport.language.bridge.DreamShaderLayout
 import com.github.tsdaer.dreamshaderlanguagesupport.language.core.DreamShaderBundle
 import com.github.tsdaer.dreamshaderlanguagesupport.language.core.DreamShaderJson
-import com.github.tsdaer.dreamshaderlanguagesupport.language.settings.DreamShaderProjectSettings
 import com.intellij.openapi.project.Project
 import kotlinx.serialization.Serializable
 import java.nio.charset.StandardCharsets
@@ -373,11 +373,7 @@ internal class DreamShaderTemplateService(
             .replace("{STEM}", stem)
     }
 
-    private fun sourceDirectorySetting(): String {
-        val configured = project.getService(DreamShaderProjectSettings::class.java)?.state
-            ?.sourceDirectory?.trim().orEmpty()
-        return configured.ifBlank { "DShader" }
-    }
+    private fun sourceDirectorySetting() = DreamShaderLayout.source(project)
 
     fun createPackageScaffold(packageNameInput: String): DreamShaderTemplateOperationResult {
         return createPackageScaffold(DreamShaderPackageScaffoldRequest(name = packageNameInput))
@@ -525,16 +521,14 @@ internal class DreamShaderTemplateService(
 
     private fun packageRootForName(name: String): Path {
         val parts = name.split('/').filter { it.isNotBlank() }
-        val settings = project.getService(DreamShaderProjectSettings::class.java)?.state
-        val sourceDir = settings?.sourceDirectory?.trim().orEmpty().ifBlank { "DShader" }.trimStart('/').trimEnd('/')
-        val root = projectBasePath().resolve(sourceDir).resolve("Packages")
+        val root = projectBasePath().resolve(sourceDirectorySetting()).resolve("Packages")
         var current = root
         parts.forEach { part -> current = current.resolve(part) }
         return current
     }
 
     private fun projectBasePath(): Path {
-        val basePath = project.basePath ?: error("project base path is null")
+        val basePath = DreamShaderLayout.root(project) ?: error("project base path is null")
         return try {
             Path.of(basePath).toAbsolutePath().normalize()
         } catch (_: InvalidPathException) {

@@ -124,7 +124,7 @@ class DreamShader2WorkspaceSymbols(private val project: Project) {
     private val closureKey = com.intellij.openapi.util.Key.create<com.intellij.psi.util.CachedValue<List<PsiFile>>>("dreamshader2.includeClosure")
     private val configKey = com.intellij.openapi.util.Key.create<String>("dreamshader2.includeConfig")
     fun includeClosurePsi(file: PsiFile, maxDepth: Int = DEFAULT_INCLUDE_DEPTH): List<PsiFile> {
-        val config = project.getService(com.github.tsdaer.dreamshaderlanguagesupport.language.settings.DreamShaderProjectSettings::class.java).state.sourceDirectory
+        val config = DreamShaderImportResolver.sourceRoot(file)
         if (file.getUserData(configKey) != config) { file.putUserData(closureKey, null); file.putUserData(configKey, config) }
         if (maxDepth != DEFAULT_INCLUDE_DEPTH) return computeIncludeClosure(file, maxDepth)
         return com.intellij.psi.util.CachedValuesManager.getManager(project).getCachedValue(file, closureKey, {

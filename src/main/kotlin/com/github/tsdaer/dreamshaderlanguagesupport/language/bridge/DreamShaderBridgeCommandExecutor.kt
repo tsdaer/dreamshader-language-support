@@ -6,6 +6,8 @@ import com.intellij.execution.process.CapturingProcessHandler
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.SystemInfo
 import java.io.File
+import com.intellij.openapi.progress.ProgressManager
+import com.intellij.openapi.progress.ProcessCanceledException
 
 /**
  * Bridge 命令执行结果。
@@ -37,7 +39,7 @@ internal object DreamShaderBridgeCommandExecutor {
             return DreamShaderBridgeCommandResult(false, DreamShaderBundle.message("bridge.command.empty"))
         }
 
-        val projectRoot = project.basePath?.replace('\\', '/').orEmpty()
+        val projectRoot = DreamShaderLayout.root(project)?.replace('\\', '/').orEmpty()
         val substituted = command
             .replace(PLACEHOLDER_FILE, activeFilePath.orEmpty())
             .replace(PLACEHOLDER_PROJECT, projectRoot)
@@ -49,11 +51,15 @@ internal object DreamShaderBridgeCommandExecutor {
             } else {
                 GeneralCommandLine("sh", "-lc", substituted)
             }
-            val workDir = project.basePath?.let { File(it) }
+            val workDir = projectRoot.takeIf { it.isNotBlank() }?.let { File(it) }
             if (workDir != null && workDir.exists() && workDir.isDirectory) {
                 cmd.withWorkDirectory(workDir)
             }
-            val output = CapturingProcessHandler(cmd).runProcess(5 * 60 * 1000)
+            val handler = CapturingProcessHandler(cmd)
+            val indicator = ProgressManager.getInstance().progressIndicator
+            val output = if (indicator == null) handler.runProcess(300_000)
+                else handler.runProcessWithProgressIndicator(indicator, 300_000)
+            indicator?.checkCanceled()
             if (output.isTimeout) {
                 DreamShaderBridgeCommandResult(false, DreamShaderBundle.message("bridge.command.timeout"), null)
             } else if (output.exitCode == 0) {
@@ -72,6 +78,7 @@ internal object DreamShaderBridgeCommandExecutor {
                 )
             }
         }.getOrElse {
+            if (it is ProcessCanceledException) throw it
             DreamShaderBridgeCommandResult(
                 false,
                 it.message ?: DreamShaderBundle.message("bridge.command.executeFailed"),

@@ -37,7 +37,7 @@ class DreamShaderProjectSettings : PersistentStateComponent<DreamShaderProjectSe
         var previewWebSocketPort: Int = 17864,
         var previewLiveFrameRate: Int = 2,
         var previewAutoRefreshDelayMs: Int = 1200,
-        var sourceDirectory: String = "DShader"
+        var sourceDirectory: String = "" // empty = follow Unreal project settings
     )
 
     private var state = State()

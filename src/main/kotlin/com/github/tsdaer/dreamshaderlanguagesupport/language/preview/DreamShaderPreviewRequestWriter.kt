@@ -43,7 +43,7 @@ internal class DreamShaderPreviewRequestWriter {
             Files.createDirectories(dir)
             val suffix = Random.nextInt(100000, 999999)
             val target = dir.resolve("request-${System.currentTimeMillis()}-$suffix.json")
-            val temporary = Files.createTempFile("dreamshader-request-", ".tmp")
+            val temporary = Files.createTempFile(dir, "dreamshader-request-", ".tmp")
             try {
                 Files.writeString(temporary, DreamShaderJson.encodePretty(dto) + "\n", StandardCharsets.UTF_8)
                 runCatching {
